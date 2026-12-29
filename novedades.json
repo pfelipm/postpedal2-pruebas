@@ -1,0 +1,279 @@
+[
+ {
+  "version": "prueba 1",
+  "fecha": "2026-12-29T18:12",
+  "titulo": "Primera versión de pruebas",
+  "cambios": [
+   [
+    "nuevo",
+    "Es igual que la 2.17. Sirve para comprobar que la web de pruebas funciona en tu móvil."
+   ]
+  ]
+ },
+ {
+  "version": "2.17",
+  "fecha": "2026-12-29T17:53",
+  "titulo": "Más tiempo para levantarte",
+  "cambios": [
+   [
+    "mejora",
+    "El aviso para ponerte de pie sale 15 segundos antes, en vez de 5, y se destaca más en los 5 últimos."
+   ]
+  ]
+ },
+ {
+  "version": "2.16",
+  "fecha": "2026-12-29T17:44",
+  "titulo": "Ratos de pie",
+  "cambios": [
+   [
+    "nuevo",
+    "En las subidas y los esprints más duros, la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia."
+   ],
+   [
+    "nuevo",
+    "En el viaje 3D cruzas un arco de luz justo al levantarte y otro al sentarte."
+   ],
+   [
+    "nuevo",
+    "El perfil de la sesión marca los ratos de pie con una línea blanca."
+   ],
+   [
+    "nuevo",
+    "Si prefieres no levantarte, elige «Nunca» en «Ponerse de pie»."
+   ],
+   [
+    "mejora",
+    "La pantalla de pedaleo aprovecha mejor los móviles pequeños."
+   ]
+  ]
+ },
+ {
+  "version": "2.15",
+  "fecha": "2026-12-29T17:29",
+  "titulo": "Novedades de cada versión",
+  "cambios": [
+   [
+    "nuevo",
+    "Antes de actualizar puedes leer qué cambia."
+   ],
+   [
+    "nuevo",
+    "«Acerca de» dice qué versión tienes, guarda el historial y permite buscar actualizaciones."
+   ],
+   [
+    "mejora",
+    "Si la app se actualiza sola al cerrarla, te lo cuenta al volver a abrirla."
+   ]
+  ]
+ },
+ {
+  "version": "2.14",
+  "fecha": "2026-12-29T17:18",
+  "titulo": "Elegir una carpeta entera en el móvil",
+  "cambios": [
+   [
+    "nuevo",
+    "Al abrir una sesión puedes elegir la carpeta donde están sus canciones, también en móviles recientes."
+   ],
+   [
+    "mejora",
+    "Puedes seleccionar canciones de más: solo se añaden las que faltan."
+   ],
+   [
+    "arreglo",
+    "Si el archivo de sesión no se podía leer, el aviso salía en inglés."
+   ]
+  ]
+ },
+ {
+  "version": "2.13",
+  "fecha": "2026-12-29T17:06",
+  "titulo": "Panel de carga",
+  "cambios": [
+   [
+    "nuevo",
+    "Al cargar música ves qué canción va, qué está haciendo la app y cuánto queda. Puedes pararlo sin perder lo hecho."
+   ],
+   [
+    "mejora",
+    "Avisa mientras el móvil descarga canciones de Drive o de otra nube."
+   ],
+   [
+    "arreglo",
+    "Elegir dos veces las mismas canciones ya no puede duplicarlas."
+   ],
+   [
+    "arreglo",
+    "Las canciones recién cargadas desde la nube suenan aunque te quedes sin conexión."
+   ]
+  ]
+ },
+ {
+  "version": "2.12",
+  "fecha": "2026-12-29T16:51",
+  "titulo": "Quitar canciones",
+  "cambios": [
+   [
+    "nuevo",
+    "Botón «Quitar» para borrar una canción, con opción de deshacer, o todas a la vez."
+   ],
+   [
+    "mejora",
+    "La lista dice cuánto espacio ocupa tu música."
+   ]
+  ]
+ },
+ {
+  "version": "2.11",
+  "fecha": "2026-12-27T15:40",
+  "titulo": "App instalable y sin conexión",
+  "cambios": [
+   [
+    "nuevo",
+    "Puedes instalar PostPedal y usarla sin internet."
+   ],
+   [
+    "nuevo",
+    "Aviso cuando hay una versión nueva. Tú decides cuándo actualizar."
+   ],
+   [
+    "arreglo",
+    "En móviles estrechos, un botón tapaba el título."
+   ]
+  ]
+ },
+ {
+  "version": "2.10",
+  "fecha": "2026-12-27T14:39",
+  "titulo": "Reintento automático",
+  "cambios": [
+   [
+    "arreglo",
+    "Si una canción no arrancaba, la música se quedaba en silencio. Ahora la app lo reintenta y, si no hay manera, pasa a la siguiente."
+   ],
+   [
+    "arreglo",
+    "Pausar durante un atasco podía dejar la sesión parada."
+   ]
+  ]
+ },
+ {
+  "version": "2.9",
+  "fecha": "2026-12-27T14:28",
+  "titulo": "Resumen al terminar",
+  "cambios": [
+   [
+    "nuevo",
+    "Al acabar ves tiempo, esfuerzo, zonas, pedaladas y las canciones que han sonado, con sus carátulas."
+   ]
+  ]
+ },
+ {
+  "version": "2.8",
+  "fecha": "2026-12-27T14:09",
+  "titulo": "Canciones clave",
+  "cambios": [
+   [
+    "nuevo",
+    "Elige con qué canción abrir, cuál es el gran final y con cuál cerrar. La app coloca el resto."
+   ]
+  ]
+ },
+ {
+  "version": "2.7",
+  "fecha": "2026-12-27T11:27",
+  "titulo": "Tiempo restante más visible",
+  "cambios": [
+   [
+    "mejora",
+    "El tiempo que queda de sesión se lee mejor desde la bici."
+   ]
+  ]
+ },
+ {
+  "version": "2.6",
+  "fecha": "2026-12-27T11:22",
+  "titulo": "Cadencia más natural",
+  "cambios": [
+   [
+    "mejora",
+    "Desde 100 BPM se da un golpe de música por pierna, así las canciones lentas se pedalean despacio."
+   ],
+   [
+    "nuevo",
+    "Aviso de cadencia baja, y opción de cambiarla al doble o a la mitad en «Revisar»."
+   ]
+  ]
+ },
+ {
+  "version": "2.5",
+  "fecha": "2026-12-26T22:55",
+  "titulo": "500 títulos",
+  "cambios": [
+   [
+    "mejora",
+    "La música generada tiene 500 títulos y tarda 24 sesiones en repetirlos."
+   ]
+  ]
+ },
+ {
+  "version": "2.4",
+  "fecha": "2026-12-26T22:49",
+  "titulo": "Guardar y abrir sesiones",
+  "cambios": [
+   [
+    "nuevo",
+    "Guarda una sesión en un archivo para repetirla o compartirla. Si faltan canciones, te dice cuáles."
+   ]
+  ]
+ },
+ {
+  "version": "2.3",
+  "fecha": "2026-12-26T22:18",
+  "titulo": "Un trazado para cada sesión",
+  "cambios": [
+   [
+    "mejora",
+    "El viaje 3D tiene curvas propias en cada sesión, según el tramo, y una espiral en el gran final."
+   ]
+  ]
+ },
+ {
+  "version": "2.2",
+  "fecha": "2026-12-26T22:05",
+  "titulo": "Preescucha y pantalla completa",
+  "cambios": [
+   [
+    "nuevo",
+    "Escucha cada pieza generada antes de pedalear."
+   ],
+   [
+    "nuevo",
+    "Botón de pantalla completa, y cometas y meteoritos en el viaje 3D."
+   ]
+  ]
+ },
+ {
+  "version": "2.1",
+  "fecha": "2026-12-26T21:57",
+  "titulo": "Viaje 3D",
+  "cambios": [
+   [
+    "nuevo",
+    "La sesión se convierte en un camino: cada aro es una pedalada, y su color, la zona que toca."
+   ]
+  ]
+ },
+ {
+  "version": "2.0",
+  "fecha": "2026-12-26T21:45",
+  "titulo": "Primera versión pública",
+  "cambios": [
+   [
+    "nuevo",
+    "Sesiones de ciclo indoor con tu música o con música compuesta por la propia app."
+   ]
+  ]
+ }
+]

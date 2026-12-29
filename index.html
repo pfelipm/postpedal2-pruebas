@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  PostPedal 2. Copyright (C) 2026 Pablo Felip Monferrer
+  Software libre bajo la licencia GNU AGPL, versión 3 (véase LICENSE). Se ofrece sin ninguna garantía.
+  Condición adicional, según la sección 7(b): el crédito «Creado por Pablo Felip», con su enlace a
+  https://github.com/pfelipm/postpedal2, debe mantenerse visible en la interfaz, también en versiones modificadas.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostPedal 2 Pruebas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#020617">
+<meta name="description" content="Sesiones de ciclo indoor que nacen de la música: la tuya o la que compone la propia app.">
+<meta property="og:title" content="PostPedal 2">
+<meta property="og:description" content="Sesiones de ciclo indoor que nacen de la música: la tuya o la que compone la propia app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pfelipm.github.io/postpedal2-pruebas/">
+<meta property="og:image" content="https://postpedal2.pablofelip.online/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="Sesiones de ciclo indoor con música propia o compuesta por la propia página. Se cargan canciones o se compone una sesión nueva, se eligen duración, intensidad, recuperación y terreno, y la página ordena las canciones, marca cadencia, esfuerzo y resistencia, y las funde a compás. Pantalla oscura con una gran cifra de RPM y el perfil de la sesión por zonas de color.">
+<style>
+:root{color-scheme:dark;--bg:#020617;--sup:#0f172a;--sup2:#1e293b;--tinta:#f1f5f9;--gris:#94a3b8;--azul:#60a5fa;--z:#3b82f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tinta);font:16px/1.5 system-ui,"Noto Sans",sans-serif;overflow-x:clip}
+#preparar{max-width:860px;margin:auto;padding:18px 16px 56px}
+#titulo{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+h1{display:flex;align-items:center;gap:10px;flex:1;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
+@media (max-width:359px){#titulo img{display:none}#titulo h1{font-size:19px}}
+h1 img{flex:none}
+.pantalla{flex:none;width:44px;padding:0}
+h2{font-size:20px;font-weight:800;margin:0}
+p{margin:0 0 12px;max-width:66ch}
+.gris{color:var(--gris)}
+.aviso{color:#fbbf24}
+button,.boton{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);border:0;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:disabled{opacity:.35;cursor:default}
+button[aria-pressed=true]{background:var(--azul);color:#04101f}
+.pri{background:#fff;color:#020617}
+:focus-visible,.boton:focus-within,.op:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+input[type=file],.op input{position:absolute;opacity:0;width:1px;height:1px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cabecera{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:34px 0 10px}
+canvas{display:block;width:100%}
+
+#novedad{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--sup);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+#novedad p{flex:1 1 240px;margin:0;position:relative;padding-left:24px}
+#novedad p::before{content:"";position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:50%;background:#22c55e}
+#novedad b{display:block}
+#cambios{width:min(560px,calc(100% - 24px))}
+#cambios[open]{display:flex;flex-direction:column}
+#cambios header{display:flex;align-items:center;gap:12px;padding:14px 14px 10px 20px}
+#cambios h2{flex:1;margin:0;font-size:22px;font-weight:900;line-height:1.2}
+#cambios-lista{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
+#cambios footer{padding:12px 20px;border-top:1px solid var(--sup2);display:flex;justify-content:flex-end}
+#cambios article+article{margin-top:18px;padding-top:18px;border-top:1px solid var(--sup2)}
+#cambios h3{margin:0;font-size:17px;line-height:1.3}
+#cambios article p{margin:2px 0 0;font-size:15px}
+#cambios ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#cambios li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px}
+#cambios li b{font-size:14px;line-height:24px}
+.nuevo{color:#4ade80}.mejora{color:var(--azul)}.arreglo{color:#fbbf24}
+#version{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:4px}
+#version p{flex:1 1 100%;margin:0}
+#vacio{background:var(--sup);border-radius:22px;padding:26px 20px}
+#vacio h2{margin-bottom:8px}
+
+.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 24px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-weight:600;color:var(--gris)}
+.ops{display:flex;background:var(--sup);border-radius:12px;padding:4px;gap:4px}
+.op{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:9px;font-weight:700;cursor:pointer;text-align:center}
+#fuente{margin-bottom:18px}
+#fuente .op{flex:1 1 0;min-height:44px}
+.oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#presenta{margin:0 0 16px}
+.op:has(:checked){background:var(--azul);color:#04101f}
+
+#fijas{margin-top:16px;background:var(--sup);border-radius:16px;padding:0 14px}
+#fijas[open]{padding-bottom:14px}
+#fijas summary{min-height:48px;display:flex;align-items:center;gap:4px 10px;font-weight:700;cursor:pointer;list-style:none}
+#fijas summary::-webkit-details-marker{display:none}
+#fijas summary::before{content:"";flex:none;width:8px;height:8px;border:solid var(--azul);border-width:0 3px 3px 0;transform:rotate(-45deg)}
+#fijas[open] summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+#fijas summary span{margin-left:auto;font-size:15px;font-weight:600;text-align:right}
+#fijas label{display:block;margin-bottom:6px;font-weight:600;color:var(--gris)}
+#fijas .ajustes{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#fijas small{display:block;font-size:15px}
+#fijas small:not(:empty){margin-top:6px}
+select{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);border:0;border-radius:12px;width:100%;min-height:44px;padding:8px 12px;cursor:pointer;text-overflow:ellipsis}
+
+#previa canvas{height:150px;margin:20px 0 8px}
+#resumen{font-weight:600;margin-bottom:14px}
+#de-pie{margin:0 0 4px}
+#de-pie.marcas::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:#fff;margin-right:8px;vertical-align:middle}
+#empezar{min-height:56px;padding:8px 32px;font-size:18px;border-radius:28px}
+ol{list-style:none;margin:0;padding:0}
+#orden{margin-top:18px}
+#orden li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--sup2);align-items:baseline}
+#orden .t,.num{font-variant-numeric:tabular-nums}
+.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#orden b{font-weight:700}
+#orden .rpm{font-weight:800}
+#orden .paso{grid-column:2/4;font-size:15px}
+#orden.oible li{grid-template-columns:52px minmax(0,1fr) auto 44px}
+#orden.oible b{white-space:normal;text-wrap:balance;line-height:1.3}
+#orden .oir{grid-area:1/4/3/5;align-self:center;width:44px;padding:0;border-radius:50%}
+#orden .oir svg{width:18px;height:18px;fill:currentColor}
+#orden .ir{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-weight:600}
+#orden .ir input{flex:1;height:44px;margin:0;accent-color:var(--azul);cursor:pointer}
+
+#lista li{background:var(--sup);border-radius:16px;margin-bottom:8px;padding:6px 14px}
+.can{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px}
+.can label{display:contents;cursor:pointer}
+.can input{width:22px;height:22px;accent-color:var(--azul);margin:0}
+.can small{display:block;font-size:15px;white-space:normal}
+/* Se queda a la vista aunque se baje por la lista. */
+#carga{position:sticky;z-index:1;top:8px;background:var(--sup);border:1px solid #334155;border-radius:16px;padding:10px 12px 14px 16px;margin-bottom:18px;box-shadow:0 8px 30px #000a}
+#carga .linea{display:flex;align-items:center;gap:10px}
+#carga h2{flex:1;font-size:18px;font-weight:800;line-height:1.2;margin:0}
+#carga p{margin:0}
+#carga-paso{white-space:pre-line;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto}
+.hecha #carga-barra{display:none}
+.hecha #carga-paso{margin-top:6px}
+#carga-nombre{font-weight:700}
+#carga-barra{height:10px;margin:10px 0;border-radius:5px;background:var(--sup2);overflow:hidden}
+#carga-barra i{display:block;height:100%;border-radius:5px;background:var(--azul);transform:scaleX(0);transform-origin:left;transition:transform .6s ease-out}
+.sinfin #carga-barra i{width:35%;transition:none;animation:vaiven 1.4s ease-in-out infinite alternate}
+@keyframes vaiven{from{transform:none}to{transform:translateX(186%)}}
+.peligro{background:#7f1d1d}
+#todas{margin-bottom:12px}
+#quitada{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:16px;background:#334155;box-shadow:0 8px 30px #000a}
+#quitada p{flex:1;margin:0;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#quitada button{flex:none}
+#confirma{width:min(440px,calc(100% - 32px));padding:22px}
+#confirma h2{font-size:22px;font-weight:900;line-height:1.2;margin:0 0 8px}
+#confirma p{margin:0 0 18px}
+#confirma .fila{justify-content:flex-end}
+.revisar{padding:4px 0 10px}
+.revisar .fila{margin-top:8px}
+#abierta{background:var(--sup);border-radius:16px;padding:12px 14px;margin-bottom:18px;scroll-margin-top:12px}
+#abierta .can{grid-template-columns:minmax(0,1fr) auto}
+#abierta p{margin:0}
+#abierta-nombre{font-weight:700;overflow-wrap:anywhere}
+#abierta .fila,#abierta-aviso:not(:empty){margin-top:10px}
+#faltan{margin-top:4px}
+#faltan ul{margin:8px 0;padding-left:20px;overflow-wrap:anywhere}
+#estado{min-height:24px;margin:10px 0 0;font-weight:600}
+
+#pedaleo{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:860px;margin:auto;padding:12px 16px 18px;text-align:center}
+#arriba{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;gap:8px;font-weight:700;font-size:18px}
+#arriba #cancion{text-align:left}
+#arriba #total{text-align:right;font-size:clamp(28px,8vw,42px);font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#total span{font-size:18px;font-weight:700;letter-spacing:0;color:var(--gris)}
+#total .corto{font-size:.8em}
+#total .corto{display:none}
+#arriba .corta{color:var(--gris)}
+#centro{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 0}
+#rpm{font-size:clamp(120px,min(38vw,34vh),270px);font-weight:900;line-height:.92;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--z);will-change:transform}
+#unidad{font-size:20px;font-weight:700;color:var(--gris)}
+#zona{font-size:clamp(26px,7vw,40px);font-weight:900;line-height:1.15;margin-top:8px}
+#resis{font-size:20px;font-weight:600;text-wrap:balance}
+#postura{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:3px 16px 3px 10px;border-radius:14px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gris);min-height:48px;white-space:nowrap;text-shadow:none}
+#postura.pie{background:var(--z);color:#04101f;font-size:26px;font-weight:900}
+#postura.aviso{background:#020617;color:#fff;box-shadow:inset 0 0 0 2.5px #fff;font-size:26px;font-weight:900}
+#postura.ya{background:#fff;color:#04101f}
+#postura.abajo .arriba,#postura.arriba g.abajo{display:none}
+.v3d #postura{padding:3px 12px 3px 8px;gap:6px}.v3d #postura.sentado{color:#cbd5e1}.v3d #postura:not(.sentado){font-size:clamp(18px,5.6vw,26px)}
+#barra{height:12px;border-radius:6px;background:var(--sup2);overflow:hidden;margin:14px 0 6px}
+#barra i{display:block;height:100%;width:100%;background:var(--z);transform-origin:left}
+#queda{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700;text-align:left}
+#queda span:last-child{text-align:right}
+#pedaleo canvas{height:84px;margin:14px 0}
+#mandos{justify-content:center}
+#pausa{min-width:120px;min-height:60px;font-size:18px;border-radius:30px}
+#mandos button{min-height:60px}
+#mandos button:not(.pri){padding:8px 12px}
+#balance{max-width:860px;margin:auto;padding:24px 16px 56px}
+#balance h1{font-size:34px;outline:none}
+#balance h2{margin:34px 0 6px}
+#balance ul{list-style:none;margin:0;padding:0}
+#hecho{margin:6px 0 18px}
+#datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#datos li{background:var(--sup);border-radius:16px;padding:12px 14px}
+#datos b{display:block;font-size:32px;font-weight:900;line-height:1.15;letter-spacing:-.02em}
+#datos span{font-size:15px}
+#perfil{height:130px;margin:22px 0 14px}
+#zonas li{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 52px;gap:12px;align-items:center;min-height:32px;font-weight:600}
+#zonas span span{font-weight:400;white-space:nowrap}
+#zonas i{height:12px;width:calc(var(--l)*100%);background:var(--c);border-radius:0 4px 4px 0}
+#zonas b{text-align:right}
+#balance .fila{margin-top:20px}
+#sonado li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--sup2)}
+#sonado canvas{width:56px;height:56px;border-radius:10px}
+#sonado div>*{display:block}
+#sonado div b{line-height:1.3;overflow-wrap:anywhere}
+#sonado div span{font-size:15px}
+#sonado div .final{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:10px;background:var(--sup2);font-weight:700}
+#sonado .num{text-align:right;white-space:nowrap}
+#aclara{margin-top:16px;font-size:15px}
+#pie{display:flex;gap:12px;align-items:center;margin-top:40px;padding-top:14px;border-top:1px solid var(--sup2);color:var(--gris);font-size:15px}
+#pie p{margin:0}
+#pie div{flex:1}
+#pie button{flex:none}
+#pie a,dialog a{color:var(--tinta)}
+#pie img{width:40px;height:40px;border-radius:50%;flex:none}
+dialog{--ala:clamp(20px,6vw,84px);width:min(800px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;border:1px solid var(--sup2);border-radius:22px;background:var(--sup);color:var(--tinta)}
+#hoja{max-height:calc(100dvh - 26px);margin:0 var(--ala);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#334155 transparent}
+/* El ecualizador del banner, tumbado, enmarca el texto. */
+.ala{position:absolute;top:0;bottom:0;left:0;width:var(--ala);display:flex;flex-direction:column-reverse;gap:4px;padding:14px 0;pointer-events:none}
+.ala+#hoja+.ala{left:auto;right:0;transform:scaleX(-1)}
+.ala i{flex:1;width:calc(var(--l)*100%);background:var(--c);border-radius:0 5px 5px 0;transform-origin:left;animation:latir var(--d) ease-in-out var(--r) infinite alternate}
+@keyframes latir{0%{transform:scaleX(1)}35%{transform:scaleX(.62)}60%{transform:scaleX(.86)}to{transform:scaleX(.38)}}
+dialog::backdrop{background:rgb(2 6 23/.86)}
+#cierre{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 10px;background:var(--sup)}
+#cierre h2{font-size:22px;font-weight:900;line-height:1.2;text-wrap:balance}
+#cierre button{flex:none}
+#texto{padding:4px 14px 22px}
+#texto h3{font-size:17px;margin:22px 0 6px}
+#autor{display:flex;gap:16px;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--sup2)}
+#autor img{width:88px;height:88px;border-radius:50%;flex:none}
+#autor p{margin:0 0 6px}
+#autor b{font-size:19px}
+#autor .enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
+#autor .enlaces a{padding:6px 0}
+html:has(dialog[open]){overflow:hidden}
+#viaje{position:fixed;inset:0;width:100%;height:100%}
+/* Con el viaje 3D, los datos se apartan del centro para dejar ver el camino. */
+.v3d #pedaleo{position:relative;text-shadow:0 1px 3px #020617,0 0 14px #020617}
+.v3d #pedaleo::before,.v3d #pedaleo::after{content:"";position:fixed;left:0;right:0;z-index:-1;pointer-events:none}
+.v3d #pedaleo::before{top:0;height:210px;background:linear-gradient(rgb(2 6 23/.88),rgb(2 6 23/.6) 60%,transparent)}
+.v3d #pedaleo::after{bottom:0;height:280px;background:linear-gradient(transparent,rgb(2 6 23/.72) 45%,rgb(2 6 23/.92))}
+.v3d #pedaleo{isolation:isolate}
+.v3d #centro{display:grid;grid-template:auto 1fr auto/auto minmax(0,1fr);column-gap:18px;align-items:start}
+.v3d #cifra{text-align:left}
+.v3d #rpm{font-size:clamp(76px,22vw,132px);transform-origin:left center}
+.v3d #zona{font-size:clamp(20px,5.4vw,32px);margin-top:10px}
+.v3d #centro>div:nth-child(2){text-align:right}
+.v3d #resis{font-size:17px}
+.v3d #centro>div:last-child{grid-column:1/-1;grid-row:3}
+.v3d #arriba .corta,.v3d #total span,.v3d #unidad{color:#cbd5e1}
+[hidden]{display:none!important}
+@media(max-width:480px){#arriba{grid-template-columns:minmax(0,1fr) auto auto auto}#total .largo{position:absolute;clip-path:inset(50%)}#total .corto{display:inline}}
+@media(prefers-reduced-motion:reduce){#rpm{transform:none!important}.ala i{animation:none}.sinfin #carga-barra i{width:100%;animation:none;opacity:.5}}
+@media(orientation:portrait) and (max-height:680px){#rpm{font-size:clamp(96px,min(34vw,24vh),160px)}#zona{margin-top:2px}#postura{margin-top:4px;min-height:42px}#pedaleo canvas{height:64px;margin:8px 0}#barra{margin-top:8px}#mandos button{min-height:50px}}
+@media(orientation:landscape) and (max-height:520px){#zona,.v3d #zona{margin-top:0;font-size:25px}#resis{font-size:17px}#postura,#postura:not(.sentado),.v3d #postura:not(.sentado){margin-top:2px;min-height:34px;font-size:20px;padding-block:0}#barra{margin-top:8px}#pedaleo{padding:8px 16px}#arriba #total{font-size:32px}#centro{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:20px}#rpm{font-size:min(52vh,30vw)}#cifra{grid-row:1/3}.v3d #centro{grid-template:1fr auto/auto minmax(0,1fr)}.v3d #rpm{font-size:min(30vh,18vw)}.v3d #cifra{grid-row:auto}.v3d #centro>div:last-child{grid-row:2}.v3d #pedaleo::before{height:120px}.v3d #pedaleo::after{height:150px}#pedaleo canvas{height:48px;margin:8px 0}#mandos button,#pausa{min-height:46px}}
+</style>
+</head>
+<body>
+<main id="preparar">
+  <div id="titulo"><h1><img src="icono.svg" alt="" width="40" height="40"><span>PostPedal 2<span style="display:block;font-size:14px;letter-spacing:0;color:#fbbf24">Pruebas</span></span></h1><button class="pantalla" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="acerca">Acerca de</button></div>
+  <div id="novedad" role="status" hidden>
+    <p><b id="novedad-titulo"></b><span id="novedad-texto"></span><span id="sin-guardar"></span></p>
+    <div class="fila"><button id="ver-cambios">Ver cambios</button><button id="actualizar" class="actualizar">Actualizar</button><button id="enterado">Cerrar</button></div>
+  </div>
+  <fieldset id="fuente"><legend class="oculta">Fuente de la música</legend><div class="ops">
+    <label class="op"><input type="radio" name="fuente" value="propia">Tu música</label>
+    <label class="op"><input type="radio" name="fuente" value="generada">Música generada</label>
+  </div></fieldset>
+  <section id="carga" aria-labelledby="carga-titulo" hidden>
+    <div class="linea"><h2 id="carga-titulo"></h2><button id="carga-parar"></button></div>
+    <div id="carga-barra" role="progressbar" aria-labelledby="carga-titulo" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p id="carga-nombre" class="corta"></p>
+    <p id="carga-paso" class="gris"></p>
+  </section>
+  <section id="abierta" aria-label="Sesión abierta" hidden>
+    <div class="can"><p id="abierta-nombre"></p><button id="cerrar-abierta">Cerrar</button></div>
+    <div id="faltan" hidden>
+      <p id="faltan-texto"></p>
+      <ul id="faltan-lista"></ul>
+      <p id="faltan-pista" class="gris"></p>
+      <div class="fila">
+        <label class="boton pri">Elegir canciones<input type="file" id="traer" accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav" multiple></label>
+        <label class="boton" id="carpeta" hidden>Elegir carpeta<input type="file" webkitdirectory></label>
+      </div>
+    </div>
+    <p id="abierta-aviso" class="aviso" role="status"></p>
+  </section>
+  <section id="vacio" hidden>
+    <h2>Pedalea con tu música</h2>
+    <p>Elige canciones de este dispositivo y PostPedal montará la sesión con ellas. Unas 10 dan para 45 minutos. Admite FLAC, M4A, MP3, OGG y WAV, y nada se sube a internet.</p>
+    <div class="fila">
+      <label class="boton pri">Elegir canciones<input type="file" id="archivos" accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav" multiple></label>
+      <button id="ejemplo">Probar con pistas de ejemplo</button>
+      <label class="boton">Abrir sesión<input type="file" class="abrir" accept=".json,application/json,audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav" multiple></label>
+    </div>
+  </section>
+
+  <section id="sesion" hidden>
+    <p id="presenta" class="gris">Eliges el entrenamiento y PostPedal compone la música a su medida: sube cuando subes y rompe cuando toca apretar.</p>
+    <div class="ajustes" id="ajustes"></div>
+    <details id="fijas" hidden>
+      <summary>Canciones clave <span class="gris" id="fijas-cuantas"></span></summary>
+      <p class="gris">Fija las que quieras y la app coloca el resto a su alrededor.</p>
+      <div class="ajustes">
+        <div><label for="fija-abre">Abrir con</label><select id="fija-abre" aria-describedby="aviso-abre"></select><small class="aviso" id="aviso-abre"></small></div>
+        <div><label for="fija-final">Gran final, el último ataque</label><select id="fija-final" aria-describedby="aviso-final"></select><small class="aviso" id="aviso-final"></small></div>
+        <div><label for="fija-cierra">Cerrar con, para soltar piernas</label><select id="fija-cierra" aria-describedby="aviso-cierra"></select><small class="aviso" id="aviso-cierra"></small></div>
+      </div>
+    </details>
+    <div id="previa">
+      <canvas id="plan" role="img"></canvas>
+      <p id="de-pie" hidden></p>
+      <p id="resumen"></p>
+      <div class="fila">
+        <button id="empezar" class="pri">A pedalear</button>
+        <button id="otra">Otra mezcla</button>
+        <button id="guardar">Guardar sesión</button>
+        <label class="boton">Abrir sesión<input type="file" class="abrir" accept=".json,application/json,audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav" multiple></label>
+      </div>
+      <ol id="orden"></ol>
+    </div>
+  </section>
+  <p id="estado" aria-live="polite"></p>
+
+  <section id="musica" hidden>
+    <div class="cabecera">
+      <h2>Tu música</h2>
+      <div class="fila">
+        <label class="boton">Añadir canciones<input type="file" id="mas" accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav" multiple></label>
+        <button id="quitando" aria-pressed="false">Quitar</button>
+      </div>
+    </div>
+    <p class="gris" id="guardado"></p>
+    <button id="todas" class="peligro" hidden>Quitar todas</button>
+    <ol id="lista"></ol>
+  </section>
+
+  <div id="quitada" role="status" hidden><p></p><button>Deshacer</button></div>
+
+  <footer id="pie">
+    <img src="pablo.webp" alt="" width="40" height="40">
+    <div>
+      <p>Creado por <a href="https://github.com/pfelipm/postpedal2" target="_blank" rel="noopener">Pablo Felip</a></p>
+      <p>Software libre con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, sin garantía.</p>
+    </div>
+    <button id="instalar" hidden>Instalar</button>
+  </footer>
+</main>
+
+<main id="balance" hidden>
+  <h1 id="balance-titulo" tabindex="-1">¡Buen trabajo!</h1>
+  <p id="hecho"></p>
+  <ul id="datos"></ul>
+  <canvas id="perfil" role="img"></canvas>
+  <ul id="zonas" aria-label="Tiempo en cada zona"></ul>
+  <div class="fila">
+    <button id="volver" class="pri">Volver</button>
+    <button id="repetir">Repetir</button>
+    <button id="guardar-hecha">Guardar sesión</button>
+  </div>
+  <h2>Lo que ha sonado</h2>
+  <ol id="sonado"></ol>
+  <p class="gris" id="aclara">Son los datos de la sesión que te propuso la app, contando solo lo que ha sonado. No mide tu cadencia ni tu esfuerzo reales.</p>
+</main>
+
+<canvas id="viaje" hidden aria-hidden="true"></canvas>
+<main id="pedaleo" hidden>
+  <div id="arriba"><span id="cancion" class="corta"></span><button id="ver3d" aria-pressed="false" aria-label="Viaje 3D">3D</button><button class="pantalla" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><span id="total" class="num"></span></div>
+  <div id="centro">
+    <div id="cifra"><div id="rpm">--</div><div id="unidad">RPM</div></div>
+    <div><div id="zona"></div><div id="resis"></div>
+      <div id="postura" aria-hidden="true" hidden><svg viewBox="0 0 48 40" width="42" height="35" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="31" r="7"/><circle cx="39" cy="31" r="7"/><path d="M12 19.5h8M33 17h4l2 14"/><g class="abajo"><path d="M17 16.5l9-6 8 6.5M17 16.5l9.5 4.5-3 10"/><circle cx="29" cy="5" r="3.5" fill="currentColor" stroke="none"/></g><g class="arriba"><path d="M22 13l9-5 4 9M22 13l5 8.5-4 10"/><circle cx="35" cy="3.7" r="3.5" fill="currentColor" stroke="none"/></g></svg><span id="postura-texto"></span></div><span id="postura-voz" class="oculta" role="status"></span></div>
+    <div>
+      <div id="barra"><i></i></div>
+      <div id="queda"><span id="resta" class="num"></span><span id="luego"></span></div>
+    </div>
+  </div>
+  <canvas id="marcha" role="img" aria-label="Perfil de la sesión y punto en el que estás"></canvas>
+  <div class="fila" id="mandos">
+    <button id="pausa" class="pri">Pausa</button>
+    <button id="salta" aria-label="Siguiente canción">Siguiente</button>
+    <button id="fin">Terminar</button>
+  </div>
+</main>
+<dialog id="info" aria-labelledby="info-titulo">
+  <div class="ala" aria-hidden="true"></div>
+  <div id="hoja">
+  <div id="cierre"><h2 id="info-titulo">El día que se calló la música</h2><button id="cerrar" autofocus>Cerrar</button></div>
+  <div id="texto">
+    <div id="version" hidden>
+      <p class="gris" id="version-texto" role="status"></p>
+      <button id="historial">Novedades</button>
+      <button id="buscar-version" hidden>Buscar actualizaciones</button>
+    </div>
+    <p>El 26 de diciembre de 2026, justo antes de empezar mi clase de ciclo, se rompió la etapa de potencia del gimnasio. Muchos nos quedamos pedaleando en silencio, salvo algún entusiasta que se arrancó con villancicos.</p>
+    <p>Pensé en abrir <a href="https://github.com/pfelipm/postpedal" target="_blank" rel="noopener">PostPedal</a>, mi pequeña protesta anti-reggaeton, pero la música que generaba no motivaba nada. Esa misma tarde empezó PostPedal 2.</p>
+    <h3>Tu música</h3>
+    <p>Eliges canciones de tu dispositivo. La app detecta el pulso y la energía de cada una, las ordena y saca de ellas el entrenamiento. Si quieres, eliges con cuál abrir, cuál es el gran final y con cuál cerrar.</p>
+    <h3>Música generada</h3>
+    <p>Eliges el entrenamiento y la app compone la música: electrónica con <em>crescendo</em> de postrock. Todo sale de melodías escritas, reglas y síntesis, sin grabaciones ni IA generativa.</p>
+    <p>Antes de subirte a la bici puedes escuchar cada pieza: el botón de la lista arranca justo antes de su mejor momento.</p>
+    <h3>Mientras pedaleas</h3>
+    <p>La cifra grande es la cadencia, en pedaladas por minuto. También ves el esfuerzo, la resistencia y lo que viene después. Son orientativos: manda tu cuerpo.</p>
+    <p>En las subidas y los esprints más duros la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia antes. En el perfil son las líneas blancas. Si prefieres ir siempre en el sillín, elige «Nunca» en «Ponerse de pie».</p>
+    <p>Al terminar tienes un resumen con las zonas y lo que ha sonado. Las carátulas son las que llevan dentro tus archivos.</p>
+    <p>El botón 3D convierte la sesión en un camino: cada aro que cruzas es una pedalada y su color, la zona que toca. Con esfuerzo es un túnel; al recuperar, se abre al cielo, y a veces cae algo. Gasta más batería.</p>
+    <p>El botón de las cuatro esquinas la pone a pantalla completa. En iPhone no aparece: allí, instala la app.</p>
+    <h3>Instalarla y usarla sin conexión</h3>
+    <p>Tras la primera visita, funciona sin conexión. Para tenerla como una app más, pulsa «Instalar» al pie de la página o búscalo en el menú del navegador. En iPhone, usa Compartir y «Añadir a pantalla de inicio»; hazlo antes de cargar tu música, porque allí no la comparte con Safari.</p>
+    <p>Cuando haya una versión nueva verás un aviso al abrir la app, con lo que cambia. Tú decides cuándo actualizar.</p>
+    <h3>Si das clase</h3>
+    <p>Puedes usarla en tus sesiones, también en un gimnasio. Es gratis, no pide cuenta y no sube nada a internet. Solo pido que se mantenga el crédito.</p>
+    <div id="autor">
+      <img src="pablo-pixel.webp" alt="Retrato de Pablo Felip en estilo pixel art" width="88" height="88">
+      <div>
+        <p><b>Pablo Felip</b></p>
+        <p class="gris">Entusiasta del postrock, los videojuegos con buena historia y los gatos.</p>
+        <div class="enlaces">
+          <a href="https://github.com/pfelipm/postpedal2" target="_blank" rel="noopener">Código en GitHub</a>
+          <a href="https://www.linkedin.com/in/pfelipm/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="ala" aria-hidden="true"></div>
+</dialog>
+<dialog id="cambios" aria-labelledby="cambios-titulo">
+  <header><h2 id="cambios-titulo"></h2><button id="cambios-cerrar" autofocus>Cerrar</button></header>
+  <div id="cambios-lista" tabindex="-1"></div>
+  <footer id="cambios-pie"><button id="cambios-actualizar" class="pri actualizar">Actualizar</button></footer>
+</dialog>
+<dialog id="confirma" aria-labelledby="confirma-titulo" aria-describedby="confirma-texto">
+  <h2 id="confirma-titulo"></h2>
+  <p id="confirma-texto"></p>
+  <div class="fila"><button id="confirma-no" autofocus>Cancelar</button><button id="confirma-si" class="peligro">Quitar todas</button></div>
+</dialog>
+<script src="analisis.js"></script>
+<script src="alac.js"></script>
+<script src="mezclador.js"></script>
+<script src="sesion.js"></script>
+<script src="compositor.js"></script>
+<script src="titulos.js"></script>
+<script src="guion.js"></script>
+<script src="taller.js"></script>
+<script src="archivo.js"></script>
+<script src="almacen.js"></script>
+<script src="caratula.js"></script>
+<script src="resumen.js"></script>
+<script src="ejemplo.js"></script>
+<script src="postura.js"></script>
+<script src="viaje.js"></script>
+<script src="app.js"></script>
+<script src="instalar.js"></script>
+</body>
+</html>

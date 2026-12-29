@@ -1,0 +1,15 @@
+{
+  "name": "PostPedal 2 Pruebas",
+  "short_name": "PP2 Pruebas",
+  "description": "Sesiones de ciclo indoor que nacen de la música: la tuya o la que compone la propia app.",
+  "lang": "es",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
