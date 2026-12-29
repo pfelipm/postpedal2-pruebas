@@ -95,7 +95,8 @@ select{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);bo
 
 #previa canvas{height:150px;margin:20px 0 8px}
 #resumen{font-weight:600;margin-bottom:14px}
-#de-pie,#metas{margin:0 0 4px}
+#de-pie,#serie,#metas{margin:0 0 4px}
+#serie svg{margin-right:8px;vertical-align:-1px}
 #metas svg{margin:0 12px 0 2px;vertical-align:-3px}
 #de-pie.marcas::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:#fff;margin-right:8px;vertical-align:middle}
 #empezar{min-height:56px;padding:8px 32px;font-size:18px;border-radius:28px}
@@ -169,6 +170,7 @@ ol{list-style:none;margin:0;padding:0}
 #postura.pie{background:var(--z);color:#04101f;font-size:26px;font-weight:900}
 #postura.aviso{background:#020617;color:#fff;box-shadow:inset 0 0 0 2.5px #fff;font-size:26px;font-weight:900}
 #postura.ya{background:#fff;color:#04101f}
+#postura.sentado.dentro{color:var(--tinta)}
 #postura.abajo .arriba,#postura.arriba g.abajo{display:none}
 .v3d #postura{padding:3px 12px 3px 8px;gap:6px}.v3d #postura.sentado{color:#cbd5e1}.v3d #postura:not(.sentado){font-size:clamp(18px,5.6vw,26px)}
 #postura small{display:block;font-size:15px;font-weight:700;line-height:1.1}
@@ -210,10 +212,10 @@ ol{list-style:none;margin:0;padding:0}
 #sonado div .final{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:10px;background:var(--sup2);font-weight:700}
 #sonado .num{text-align:right;white-space:nowrap}
 #aclara{margin-top:16px;font-size:15px}
-#pie{display:flex;gap:12px;align-items:center;margin-top:40px;padding-top:14px;border-top:1px solid var(--sup2);color:var(--gris);font-size:15px}
+#pie{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:40px;padding-top:14px;border-top:1px solid var(--sup2);color:var(--gris);font-size:15px}
 #pie p{margin:0}
-#pie div{flex:1}
-#pie button{flex:none}
+#pie div:first-of-type{flex:1 1 200px}
+#pie .fila{flex-wrap:nowrap;margin-left:auto}
 #pie a,dialog a{color:var(--tinta)}
 #pie img{width:40px;height:40px;border-radius:50%;flex:none}
 dialog{--ala:clamp(20px,6vw,84px);width:min(800px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;border:1px solid var(--sup2);border-radius:22px;background:var(--sup);color:var(--tinta)}
@@ -235,6 +237,15 @@ dialog::backdrop{background:rgb(2 6 23/.86)}
 #autor b{font-size:19px}
 #autor .enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
 #autor .enlaces a{padding:6px 0}
+/* El QR va siempre sobre blanco y lo más grande que quepa, para leerlo desde lejos. */
+#comparte{width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;background:var(--bg);overflow:auto;text-align:center}
+#comparte[open]{display:grid;place-content:safe center;justify-items:center;gap:18px;padding:16px}
+#comparte h2{margin:0;font-size:clamp(24px,7vw,34px);font-weight:900;line-height:1.2;text-wrap:balance}
+#comparte img{display:block;width:min(calc(100vw - 32px),calc(100dvh - 250px),620px);height:auto;border-radius:24px}
+#comparte p{margin:0}
+#comparte p b{display:block;font-size:19px;color:var(--tinta);overflow-wrap:anywhere;user-select:all}
+#comparte .fila{justify-content:center}
+@media(orientation:landscape) and (max-height:520px){#comparte[open]{grid-template:1fr auto auto 1fr/auto minmax(0,320px);column-gap:24px;row-gap:12px;align-content:stretch}#comparte img{grid-area:1/1/-1/2;align-self:center;width:min(calc(100dvh - 24px),50vw);border-radius:16px}#comparte :is(h2,p,.fila){grid-column:2}#comparte h2{align-self:end;font-size:26px}#comparte p b{font-size:16px}#comparte .fila{align-self:start}#comparte[open]{padding:12px}}
 html:has(dialog[open]){overflow:hidden}
 #viaje{position:fixed;inset:0;width:100%;height:100%}
 /* Con el viaje 3D, los datos se apartan del centro para dejar ver el camino. */
@@ -255,7 +266,7 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:480px){#arriba{grid-template-columns:minmax(0,1fr) auto auto auto}#total .largo{position:absolute;clip-path:inset(50%)}#total .corto{display:inline}}
 @media(prefers-reduced-motion:reduce){#rpm{transform:none!important}.meta #zona{animation:none}.ala i{animation:none}.sinfin #carga-barra i{width:100%;animation:none;opacity:.5}}
 @media(orientation:portrait) and (max-height:680px){#rpm{font-size:clamp(96px,min(34vw,24vh),160px)}#zona{margin-top:2px}#postura{margin-top:4px;min-height:42px}#pedaleo canvas{height:64px;margin:8px 0}#barra{margin-top:8px}#mandos button{min-height:50px}}
-@media(orientation:landscape) and (max-height:520px){#zona,.v3d #zona{margin-top:0;font-size:25px}#resis{font-size:17px}#postura,#postura:not(.sentado),.v3d #postura:not(.sentado){margin-top:2px;min-height:34px;font-size:20px;padding-block:0}#barra{margin-top:8px}#pedaleo{padding:8px 16px}#arriba #total{font-size:32px}#centro{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:20px}#rpm{font-size:min(52vh,30vw)}#cifra{grid-row:1/3}.v3d #centro{grid-template:1fr auto/auto minmax(0,1fr)}.v3d #rpm{font-size:min(30vh,18vw)}.v3d #cifra{grid-row:auto}.v3d #centro>div:last-child{grid-row:2}.v3d #pedaleo::before{height:120px}.v3d #pedaleo::after{height:150px}#pedaleo canvas{height:48px;margin:8px 0}#mandos button,#pausa{min-height:46px}}
+@media(orientation:landscape) and (max-height:520px){#zona,.v3d #zona{margin-top:0;font-size:25px}#resis{font-size:17px}#postura,#postura:not(.sentado),.v3d #postura:not(.sentado){margin-top:2px;min-height:34px;font-size:20px;padding-block:0}#barra{margin-top:8px}#pedaleo{padding:8px 16px}#arriba #total{font-size:32px}#centro{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:20px}#rpm{font-size:min(calc(52vh - 16px),30vw)}#cifra{grid-row:1/3}.v3d #centro{grid-template:1fr auto/auto minmax(0,1fr)}.v3d #rpm{font-size:min(30vh,18vw)}.v3d #cifra{grid-row:auto}.v3d #centro>div:last-child{grid-row:2}.v3d #pedaleo::before{height:120px}.v3d #pedaleo::after{height:150px}#pedaleo canvas{height:48px;margin:8px 0}#mandos button,#pausa{min-height:46px}}
 @media(orientation:landscape) and (max-height:380px){body:not(.v3d) #rpm{font-size:112px}#pedaleo canvas{margin:6px 0}#mandos button{min-height:44px}}
 @media(max-width:359px){#mandos{gap:6px}#mandos button:not(.pri),#mandos .pri{padding-inline:8px;font-size:15px}#mandos .pri{min-width:96px}}
 </style>
@@ -314,6 +325,7 @@ html:has(dialog[open]){overflow:hidden}
     </details>
     <div id="previa">
       <canvas id="plan" role="img"></canvas>
+      <p id="serie" hidden><svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><path d="M2 0v12M7 0v12M12 0v12M17 0v12" stroke="#fff" stroke-width="2.4"/></svg><span id="serie-texto"></span></p>
       <p id="metas" hidden><svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true"><path d="M1 0v18" stroke="#fff" stroke-width="1.6"/><path fill="#fff" d="M1 0h13v10H1z"/><path fill="#020617" d="M6 1h4v4H6zM2 5h4v4H2zM10 5h3v4h-3z"/></svg><span id="metas-texto"></span></p>
       <p id="de-pie" hidden></p>
       <p id="resumen"></p>
@@ -349,7 +361,7 @@ html:has(dialog[open]){overflow:hidden}
       <p>Creado por <a href="https://github.com/pfelipm/postpedal2" target="_blank" rel="noopener">Pablo Felip</a></p>
       <p>Software libre con licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>, sin garantía.</p>
     </div>
-    <button id="instalar" hidden>Instalar</button>
+    <div class="fila"><button id="instalar" hidden>Instalar</button><button class="compartir">Compartir</button></div>
   </footer>
 </main>
 
@@ -408,6 +420,7 @@ html:has(dialog[open]){overflow:hidden}
     <h3>Mientras pedaleas</h3>
     <p>La cifra grande es la cadencia, en pedaladas por minuto. También ves el esfuerzo, la resistencia y lo que viene después. Son orientativos: manda tu cuerpo.</p>
     <p>En las subidas y los esprints más duros la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia antes. En el perfil son las líneas blancas. Si prefieres ir siempre en el sillín, elige «Nunca» en «Ponerse de pie».</p>
+    <p>En las sesiones largas de intensidad dura o brutal hay además una serie: varias veces seguidas de pie y sentado, con la misma carga. Cambia con cada mezcla y en el perfil es el peine de rayas blancas. Con tu música solo sale si alguna canción lo permite.</p>
     <p>Las banderas son metas volantes: están en lo alto de un esfuerzo, justo antes de recuperar. No suman trabajo, solo te dan algo a lo que llegar.</p>
     <p>Al terminar tienes un resumen con las zonas y lo que ha sonado. Las carátulas son las que llevan dentro tus archivos.</p>
     <p>El botón 3D convierte la sesión en un camino: cada aro que cruzas es una pedalada y su color, la zona que toca. Con esfuerzo es un túnel; al recuperar, se abre al cielo, y a veces cae algo. Gasta más batería.</p>
@@ -417,6 +430,8 @@ html:has(dialog[open]){overflow:hidden}
     <p>Cuando haya una versión nueva verás un aviso al abrir la app, con lo que cambia. Tú decides cuándo actualizar.</p>
     <h3>Si das clase</h3>
     <p>Puedes usarla en tus sesiones, también en un gimnasio. Es gratis, no pide cuenta y no sube nada a internet. Solo pido que se mantenga el crédito.</p>
+    <p>Para que otra persona la tenga, enséñale el código QR: lo escanea con su móvil y se le abre la app.</p>
+    <button class="compartir">Compartir la app</button>
     <div id="autor">
       <img src="pablo-pixel.webp" alt="Retrato de Pablo Felip en estilo pixel art" width="88" height="88">
       <div>
@@ -431,6 +446,12 @@ html:has(dialog[open]){overflow:hidden}
   </div>
   </div>
   <div class="ala" aria-hidden="true"></div>
+</dialog>
+<dialog id="comparte" aria-labelledby="comparte-titulo">
+  <h2 id="comparte-titulo">Llévate PostPedal 2</h2>
+  <img src="qr.svg" alt="Código QR que abre postpedal2.pablofelip.online" width="450" height="450">
+  <p class="gris">Escanéalo con la cámara del móvil <b>postpedal2.pablofelip.online</b></p>
+  <div class="fila"><button id="enviar" aria-live="polite"></button><button id="comparte-cerrar" class="pri" autofocus>Cerrar</button></div>
 </dialog>
 <dialog id="cambios" aria-labelledby="cambios-titulo">
   <header><h2 id="cambios-titulo"></h2><button id="cambios-cerrar" autofocus>Cerrar</button></header>

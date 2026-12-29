@@ -299,7 +299,7 @@
     // --- Música generada: el guion se ve al instante; componerla lleva un rato ---
 
     // Si cambia el compositor, las piezas guardadas de versiones anteriores dejan de valer.
-    const claveDe = o => ['v1', o.minutos, o.intensidad, o.recuperacion, o.terreno, o.semilla].join('|');
+    const claveDe = o => [tocaSerie(o) ? 'v2' : 'v1', o.minutos, o.intensidad, o.recuperacion, o.terreno, o.semilla].join('|');
     const compuesta = s => !!s && s.canciones.every(c => c.archivo);
 
     function proponerGenerada() {
@@ -451,11 +451,21 @@
             g.fill();
         }
         g.fillStyle = '#fff';
+        const alto1 = metas.length ? 13 : 0, tandas = marcas.filter(m => m.serie);
         for (const m of marcas) {
+            if (m.serie) continue;
             g.globalAlpha = t !== null && t > m.t + m.dur ? 0.4 : 1;
             g.beginPath();
-            g.roundRect(m.t / s.dur * w, metas.length ? 13 : 0, Math.max(4, m.dur / s.dur * w), 5, 2.5);
+            g.roundRect(m.t / s.dur * w, alto1, Math.max(4, m.dur / s.dur * w), 5, 2.5);
             g.fill();
+        }
+        // La serie es un peine: una púa por cada vez que toca levantarse, aunque a escala no se distinguieran.
+        if (tandas.length) {
+            const a = tandas[0], b = tandas[tandas.length - 1], paso = Math.max(5, (b.t - a.t) / s.dur * w / (tandas.length - 1)), x0 = (a.t + b.t + b.dur) / 2 / s.dur * w - (paso * (tandas.length - 1) + 3) / 2;
+            tandas.forEach((m, i) => {
+                g.globalAlpha = t !== null && t > m.t + m.dur ? 0.4 : 1;
+                g.fillRect(x0 + i * paso, alto1 - (metas.length ? 5 : 0), 3, 10);
+            });
         }
         // Una bandera a cuadros en cada meta volante.
         for (const m of metas) {
@@ -497,6 +507,7 @@
         $('metas-texto').textContent = `${metas.length === 1 ? 'Meta volante' : 'Metas volantes'} en ${metas.map(m => mmss(m.t)).join(' y ')}.`;
         $('de-pie').hidden = !s || op.dePie !== 'ratos';
         if (!s) {
+            $('serie').hidden = true;
             $('resumen').textContent = cargando ? '' : 'Marca alguna canción para montar la sesión.';
             lienzo($('plan'));
             return;
@@ -510,10 +521,14 @@
         }
         $('resumen').textContent = t;
         $('otra').disabled ||= !s.generada && (n < 3 || n - s.canciones.filter(c => c.puesto).length < 2);
-        const sprints = ratos.filter(r => r.tipo === 'sprint').length, subidas = ratos.length - sprints, veces = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+        const serie = ratos.filter(r => r.serie), sueltos = ratos.filter(r => !r.serie);
+        const sprints = sueltos.filter(r => r.tipo === 'sprint').length, subidas = sueltos.length - sprints, veces = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
         const donde = !sprints ? 'en subida' : !subidas ? 'al esprintar' : `${subidas} en subida y ${sprints} al esprintar`;
-        $('de-pie').className = ratos.length ? 'marcas' : 'gris';
-        $('de-pie').textContent = ratos.length ? `${veces(ratos.length, 'rato', 'ratos')} de pie, ${donde}. En total, ${mmss(ratos.reduce((a, r) => a + r.dur, 0))}.` : 'En esta sesión no toca ponerse de pie.';
+        $('de-pie').className = sueltos.length ? 'marcas' : 'gris';
+        $('de-pie').textContent = sueltos.length ? `${veces(sueltos.length, 'rato', 'ratos')} de pie, ${donde}. En total, ${mmss(sueltos.reduce((a, r) => a + r.dur, 0))}.` : 'En esta sesión no toca ponerse de pie.';
+        $('de-pie').hidden ||= !!serie.length && !sueltos.length;
+        $('serie').hidden = !serie.length;
+        if (serie.length) $('serie-texto').textContent = `Serie en ${mmss(serie[0].t)}: ${serie.length} veces ${Math.round(serie[0].dur)} s de pie y ${Math.round(serie[1].t - serie[0].t - serie[0].dur)} s sentado.`;
         $('plan').setAttribute('aria-label', 'Perfil de la sesión: ' + t);
         dibujar($('plan'), s, null, ratos, metas);
         $('orden').className = s.generada ? 'oible' : '';
@@ -756,6 +771,9 @@
         resumen = resumirPedaleo(sesion.op, oido);
         // Una meta cuenta si la música ha pasado por ella; saltando de canción, no.
         if (resumen) resumen.metas = metas.filter(m => oido.some(o => o.c.t0 === sesion.canciones[m.cancion].t0 && o.a < m.s && o.b >= m.s - 1)).length;
+        // Igual con la serie: solo si se han oído todas sus tandas.
+        const serie = ratos.filter(r => r.serie);
+        if (resumen && serie.length && serie.every(r => oido.some(o => o.c.t0 === sesion.canciones[r.cancion].t0 && o.a <= r.a + 1 && o.b >= r.b - 1))) resumen.serie = serie.length;
         document.body.classList.remove('meta');
         if (resumen && resumen.dur < MINIMO_RESUMEN) resumen = null;
         mz.parar();
@@ -782,6 +800,7 @@
         // Los fundidos se solapan, así que una sesión completa puede quedarse unos segundos por debajo.
         $('hecho').textContent = r.dur > prevista - 30 ? `Sesión completa, con ${que}.` : `Has pedaleado ${mmss(r.dur)} de los ${mmss(prevista)} previstos, con ${que}.`;
         if (r.metas) $('hecho').textContent += r.metas === 1 ? ' Has pasado una meta volante.' : ` Has pasado ${r.metas} metas volantes.`;
+        if (r.serie) $('hecho').textContent += ` Y has hecho la serie entera, ${r.serie} veces de pie.`;
         $('datos').replaceChildren(...[
             [mmss(r.dur), 'pedaleando'], [`${r.media}\u00a0%`, 'de esfuerzo medio'], [mmss(duro), 'en zonas 4 y 5'], [(Math.round(r.pedaladas / 10) * 10).toLocaleString('es'), 'pedaladas aprox.']
         ].map(([v, t]) => el('li', {}, el('b', { className: 'num', textContent: v }), el('span', { className: 'gris', textContent: t }))));
@@ -851,12 +870,13 @@
     function pintarPostura(p) {
         const n = Math.max(1, Math.ceil(p.resta)), clase = p.aviso ? p.ya ? 'aviso ya' : 'aviso' : p.pie ? 'pie' : 'sentado';
         $('postura').hidden = !ratos.length;
-        $('postura').className = `${clase} ${p.pie !== p.aviso ? 'arriba' : 'abajo'}`;
+        $('postura').className = `${clase} ${p.pie !== p.aviso ? 'arriba' : 'abajo'}${p.serie && p.serie.dentro ? ' dentro' : ''}`;
         // Levantarse sin carga es pedalear en el vacío: primero se sube y en los últimos segundos se cuenta.
-        const carga = p.aviso && !p.pie && !p.ya;
-        $('postura-texto').textContent = carga ? 'Sube la carga' : p.aviso ? `${p.pie ? 'Siéntate' : 'De pie'} en ${n}` : p.pie ? `De pie ${mmss(p.resta)}` : 'Sentado';
-        $('postura-nota').textContent = carga ? `De pie en ${n}` : p.soltar ? 'Baja un poco la carga' : '';
-        const voz = p.aviso ? `${p.pie ? 'Siéntate' : 'Sube la carga: de pie'} en ${p.pie ? POSTURA.sentarse : POSTURA.levantarse} segundos` : '';
+        // Dentro de la serie la carga no se toca: solo cambia la postura, y se dice por cuál se va.
+        const dentro = p.serie && p.serie.dentro, carga = p.aviso && !p.pie && !p.ya, cual = p.serie ? `${p.serie.n} de ${p.serie.de}` : '';
+        $('postura-texto').textContent = carga ? 'Sube la carga' : p.aviso ? `${p.pie ? 'Siéntate' : 'De pie'} en ${n}` : p.pie ? `De pie ${mmss(p.resta)}` : dentro ? `Sentado ${mmss(p.resta)}` : 'Sentado';
+        $('postura-nota').textContent = carga ? p.serie ? `Serie de ${p.serie.de}, en ${n}` : `De pie en ${n}` : dentro ? p.pie || p.aviso ? cual : 'Mantén la carga' : p.aviso ? cual : p.soltar ? 'Baja un poco la carga' : '';
+        const voz = !p.aviso ? '' : dentro ? p.pie ? 'Siéntate' : `De pie, ${cual}` : `${p.pie ? 'Siéntate' : `Sube la carga: ${p.serie ? `serie de ${p.serie.de}, ` : ''}de pie`} en ${p.pie ? POSTURA.sentarse : POSTURA.levantarse} segundos`;
         if ($('postura-voz').textContent !== voz) $('postura-voz').textContent = voz;
     }
 
@@ -936,7 +956,7 @@
     let bloqueo = null;
     async function mantenerPantalla() {
         try {
-            if ((pedaleando || obra || carga) && !bloqueo) { bloqueo = await navigator.wakeLock.request('screen'); bloqueo.onrelease = () => { bloqueo = null; }; }
+            if ((pedaleando || obra || carga || $('comparte').open) && !bloqueo) { bloqueo = await navigator.wakeLock.request('screen'); bloqueo.onrelease = () => { bloqueo = null; }; }
         } catch { /* No disponible en este navegador. */ }
     }
     function soltarPantalla() { if (bloqueo) bloqueo.release().catch(() => { }); }
@@ -994,6 +1014,20 @@
         r.onchange = async () => { if (revisada) await revisar(null); quitando = false; avisarQuitada(); fuente = r.value; cerrarAbierta(); decir(''); recordar(); proponer(); };
     }
     $('acerca').onclick = () => { $('info').showModal(); $('hoja').scrollTop = 0; };
+    // Compartir: siempre la web oficial, la misma que lleva dentro qr.svg (lo genera imagenes/qr.py).
+    const WEB = 'https://postpedal2.pablofelip.online', ENVIAR = navigator.share ? 'Enviar enlace' : 'Copiar enlace';
+    let pedida = null;
+    for (const b of document.querySelectorAll('.compartir')) b.onclick = () => { $('enviar').textContent = ENVIAR; $('comparte').showModal(); pedida = mantenerPantalla(); };
+    $('comparte-cerrar').onclick = () => $('comparte').close();
+    $('comparte').onclose = async () => { await pedida; if (!pedaleando && !obra && !carga && !$('comparte').open) soltarPantalla(); };
+    $('enviar').onclick = async () => {
+        try {
+            if (navigator.share) return await navigator.share({ title: 'PostPedal 2', text: 'PostPedal 2: sesiones de ciclo indoor guiadas por la música.', url: WEB });
+        } catch (e) { if (e.name === 'AbortError') return; }
+        const copiado = await navigator.clipboard.writeText(WEB).then(() => true, () => false);
+        $('enviar').textContent = copiado ? 'Enlace copiado' : 'No se ha podido copiar';
+        setTimeout(() => { $('enviar').textContent = ENVIAR; }, 2500);
+    };
     // Barras laterales: suben por las zonas de esfuerzo, de abajo arriba, cada una a su aire.
     for (const ala of document.querySelectorAll('.ala')) for (let i = 0, n = 36; i < n; i++) {
         const t = i / (n - 1), onda = 0.78 + 0.22 * Math.sin(i * 2.4) * Math.cos(i * 0.9), b = el('i');

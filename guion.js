@@ -3,9 +3,9 @@
 // Sesiones de música generada: aquí manda el entrenamiento. A partir de los ajustes se decide
 // qué piezas hacen falta y qué esfuerzo pide cada parte; el compositor las escribe después.
 
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./mezclador.js'), require('./sesion.js'), require('./compositor.js'), require('./titulos.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./mezclador.js'), require('./sesion.js'), require('./compositor.js'), require('./titulos.js'), require('./postura.js'));
 
-const PAPELES = { calentar: 'Calentamiento', rodar: 'Ritmo sostenido', series: 'Ataques con respiro', epica: 'Crescendo y ataque final', calma: 'Vuelta a la calma' };
+const PAPELES = { calentar: 'Calentamiento', rodar: 'Ritmo sostenido', series: 'Ataques con respiro', tandas: 'Tandas cortas', epica: 'Crescendo y ataque final', calma: 'Vuelta a la calma' };
 
 // Partes de cada papel: [tipo, compases, nivel de esfuerzo al empezar y al acabar (0-1)].
 function plantilla(papel, respiro) {
@@ -20,6 +20,22 @@ function plantilla(papel, respiro) {
 }
 // Cuánto puede encoger o crecer cada tipo de parte para clavar la duración.
 const MARGEN = { arranque: [8, 24], subida: [16, 48], rodar: [16, 72], ataque: [16, 40], respiro: [8, 32], final: [16, 40], flotar: [16, 56] };
+
+// Pieza para la serie de pie y sentado: en cada tanda de pie la música ataca, y al sentarse se contiene. La carga no cambia.
+function recetaTandas(pedal, op, azar) {
+    const b0 = pedal === 2 ? 124 + Math.floor(azar() * 6) : 74 + Math.floor(azar() * 4), b1 = b0 + (pedal === 2 ? 4 : 2);
+    const s = elegirSerie(b1 / pedal, op, azar), compases = n => n * pedal / 4;
+    const techo = 72 + op.intensidad * 5, suelo = 47 + op.intensidad * 2 - op.recuperacion * 3, e = n => Math.round(suelo + n * (techo - suelo));
+    const parte = (tipo, c, ini, fin, n0, n1 = n0) => ({ tipo, c, bpm: [ini, fin], esfuerzo: [e(n0), e(n1)] });
+    const uno = n => Math.floor(azar() * n);
+    return {
+        papel: 'tandas', pedal, partes: [
+            parte('arranque', 8, b0, b0, 0.3), parte('subida', pedal === 2 ? 24 : 16, b0, b1, 0.45, 0.68),
+            ...Array.from({ length: s.veces }, (_, i) => [...(i ? [parte('rodar', compases(s.sentado), b1, b1, 0.8)] : []), parte('ataque', compases(s.pie), b1, b1, 0.8)]).flat(),
+            parte('respiro', 16, b0, b0, 0.18), parte('salida', 8, b0, b0, 0.25)
+        ], arpegio: uno(4), bajo: uno(4), bateria: uno(2), solista: uno(2), intro: uno(2), semilla: 1 + uno(1e9)
+    };
+}
 
 function recetaPieza(papel, pedal, op, azar) {
     const cerca = (a, b) => a + azar() * (b - a);
@@ -86,6 +102,15 @@ function generarSesionMusical(op, C) {
         if (i) tono += saltos[Math.floor(azar() * saltos.length)];
         return { ...recetaPieza(papel, pedal, op, azar), nombre: titulos[i], motivo: motivos[i], tono };
     });
+    // La serie sustituye a la pieza que cae más cerca de la mitad, en cuesta si el terreno la tiene. Usa su propio azar: las demás no cambian.
+    if (tocaSerie(op)) {
+        const suerte = azarCon(op.semilla * 7717 + op.minutos * 13 + 3), largos = recetas.map((_, i) => { const l = limitesPieza(op, recetas, i, C); return l.salida - l.entrada; });
+        for (let i = 0; i < 8; i++) suerte();
+        const total = largos.reduce((a, b) => a + b, 0), lejos = i => Math.abs((largos.slice(0, i).reduce((a, b) => a + b, 0) + largos[i] / 2) / total - SERIE.centro);
+        const i = recetas.map((_, i) => i).filter(i => i > 0 && i <= medias && (op.terreno !== 'mixto' || recetas[i].pedal === 2)).reduce((m, i) => lejos(i) < lejos(m) ? i : m);
+        const { nombre, motivo, tono } = recetas[i];
+        recetas[i] = { ...recetaTandas(recetas[i].pedal, op, suerte), nombre, motivo, tono };
+    }
     // Cada pieza se despide al tempo con el que entra la siguiente, si comparten terreno.
     recetas.forEach((r, i) => { const s = recetas[i + 1]; if (s && s.pedal === r.pedal) r.partes[r.partes.length - 1].bpm[1] = s.partes[0].bpm[0]; });
 
@@ -95,6 +120,7 @@ function generarSesionMusical(op, C) {
     for (let v = 0; v < 400 && Math.abs(falta) > 6; v++) {
         const r = recetas[Math.floor(azar() * recetas.length)], g = r.partes[Math.floor(azar() * r.partes.length)], m = MARGEN[g.tipo];
         const paso = g.tipo === 'flotar' ? 4 : 8, c = g.c + Math.sign(falta) * paso, seg = Math.sign(falta) * paso * 240 / (g.bpm[0] + g.bpm[1]) * 2;
+        if (r.papel === 'tandas' && /ataque|rodar/.test(g.tipo)) continue;      // los tiempos de la serie no se tocan
         if (!m || c < m[0] || c > m[1] || Math.abs(falta - seg) >= Math.abs(falta)) continue;
         g.c = c;
         falta = op.minutos * 60 - duracion();

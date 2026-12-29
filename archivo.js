@@ -64,7 +64,7 @@ function leerSesion(texto, C) {
         const tipos = ['arranque', 'subida', 'rodar', 'ataque', 'respiro', 'remonte', 'final', 'flotar', 'salida'];
         doc.piezas = lista(d.piezas, 1, 60).map(o).map(r => copiarReceta({
             papel: uno(r.papel, Object.keys(PAPELES)), pedal: ent(r.pedal, 1, 2),
-            partes: lista(r.partes, 1, 24).map(o).map(p => ({ tipo: uno(p.tipo, tipos), c: ent(p.c, 4, 96) % 4 ? mal() : p.c, bpm: par(p.bpm, 60, 180), esfuerzo: par(p.esfuerzo, 20, 100) })),
+            partes: lista(r.partes, 1, 24).map(o).map(p => ({ tipo: uno(p.tipo, tipos), c: ent(p.c, 4, 96) % 2 ? mal() : p.c, bpm: par(p.bpm, 60, 180), esfuerzo: par(p.esfuerzo, 20, 100) })),
             arpegio: ent(r.arpegio, 0, C.ARPEGIOS.length - 1), bajo: ent(r.bajo, 0, C.BAJOS.length - 1), bateria: ent(r.bateria, 0, 1), solista: ent(r.solista, 0, 1), intro: ent(r.intro, 0, 1),
             semilla: ent(r.semilla, 1, 2 ** 31), nombre: texto1(r.nombre), motivo: ent(r.motivo, 0, C.MOTIVOS.length - 1), tono: ent(r.tono, -12, 12)
         }));

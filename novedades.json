@@ -1,5 +1,36 @@
 [
  {
+  "version": "prueba 3",
+  "fecha": "2026-12-29T23:15",
+  "titulo": "Series de pie y sentado",
+  "cambios": [
+   [
+    "nuevo",
+    "En las sesiones de 45 y 60 minutos con intensidad dura o brutal hay una serie: varias veces seguidas de pie y sentado, entre las dos metas volantes."
+   ],
+   [
+    "nuevo",
+    "Cada mezcla cambia las repeticiones (de 3 a 6) y los tiempos (de 15 a 30 segundos)."
+   ],
+   [
+    "nuevo",
+    "Avisos cortos dentro de la serie, con cuántas llevas, y un peine de rayas blancas en el perfil."
+   ],
+   [
+    "nuevo",
+    "En la música generada, la serie tiene su propia pieza: aprieta cuando te levantas y se contiene cuando te sientas."
+   ],
+   [
+    "nuevo",
+    "Botón «Compartir», con el código QR de la web oficial."
+   ],
+   [
+    "arreglo",
+    "Los botones ya no se cortan con el móvil tumbado."
+   ]
+  ]
+ },
+ {
   "version": "prueba 2",
   "fecha": "2026-12-29T18:27",
   "titulo": "Metas volantes",
@@ -30,6 +61,21 @@
    [
     "nuevo",
     "Es igual que la 2.17. Sirve para comprobar que la web de pruebas funciona en tu móvil."
+   ]
+  ]
+ },
+ {
+  "version": "2.18",
+  "fecha": "2026-12-29T22:59",
+  "titulo": "Compartir con un código QR",
+  "cambios": [
+   [
+    "nuevo",
+    "El botón «Compartir», al pie de la página y en «Acerca de», muestra un código QR en grande. Quien lo escanee abre la app en su móvil."
+   ],
+   [
+    "nuevo",
+    "Desde ahí también puedes enviar el enlace por WhatsApp, correo o lo que uses."
    ]
   ]
  },
