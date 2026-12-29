@@ -97,6 +97,9 @@ select{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);bo
 #resumen{font-weight:600;margin-bottom:14px}
 #de-pie,#serie,#metas{margin:0 0 4px}
 #serie svg{margin-right:8px;vertical-align:-1px}
+#serie.gris svg{display:none}
+#cabe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--sup)}
+#cabe button{flex:none}
 #metas svg{margin:0 12px 0 2px;vertical-align:-3px}
 #de-pie.marcas::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:#fff;margin-right:8px;vertical-align:middle}
 #empezar{min-height:56px;padding:8px 32px;font-size:18px;border-radius:28px}
@@ -326,6 +329,7 @@ html:has(dialog[open]){overflow:hidden}
     <div id="previa">
       <canvas id="plan" role="img"></canvas>
       <p id="serie" hidden><svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><path d="M2 0v12M7 0v12M12 0v12M17 0v12" stroke="#fff" stroke-width="2.4"/></svg><span id="serie-texto"></span></p>
+      <p id="cabe" hidden><span id="cabe-texto"></span> <button id="poner-serie">Añadirla</button></p>
       <p id="metas" hidden><svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true"><path d="M1 0v18" stroke="#fff" stroke-width="1.6"/><path fill="#fff" d="M1 0h13v10H1z"/><path fill="#020617" d="M6 1h4v4H6zM2 5h4v4H2zM10 5h3v4h-3z"/></svg><span id="metas-texto"></span></p>
       <p id="de-pie" hidden></p>
       <p id="resumen"></p>
@@ -420,7 +424,7 @@ html:has(dialog[open]){overflow:hidden}
     <h3>Mientras pedaleas</h3>
     <p>La cifra grande es la cadencia, en pedaladas por minuto. También ves el esfuerzo, la resistencia y lo que viene después. Son orientativos: manda tu cuerpo.</p>
     <p>En las subidas y los esprints más duros la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia antes. En el perfil son las líneas blancas. Si prefieres ir siempre en el sillín, elige «Nunca» en «Ponerse de pie».</p>
-    <p>En las sesiones largas de intensidad dura o brutal hay además una serie: varias veces seguidas de pie y sentado, con la misma carga. Cambia con cada mezcla y en el perfil es el peine de rayas blancas. Con tu música solo sale si alguna canción lo permite.</p>
+    <p>Con «Con serie» hay además varias veces seguidas de pie y sentado, con la misma carga, a mitad de sesión. Cambia con cada mezcla y en el perfil es el peine de rayas blancas. Hacen falta al menos 30 minutos e intensidad media y, con tu música, alguna canción que lo permita.</p>
     <p>Las banderas son metas volantes: están en lo alto de un esfuerzo, justo antes de recuperar. No suman trabajo, solo te dan algo a lo que llegar.</p>
     <p>Al terminar tienes un resumen con las zonas y lo que ha sonado. Las carátulas son las que llevan dentro tus archivos.</p>
     <p>El botón 3D convierte la sesión en un camino: cada aro que cruzas es una pedalada y su color, la zona que toca. Con esfuerzo es un túnel; al recuperar, se abre al cielo, y a veces cae algo. Gasta más batería.</p>

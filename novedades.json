@@ -1,5 +1,28 @@
 [
  {
+  "version": "prueba 4",
+  "fecha": "2026-12-29T23:36",
+  "titulo": "Tú decides si hay serie",
+  "cambios": [
+   [
+    "nuevo",
+    "«Ponerse de pie» tiene una tercera opción, «Con serie», desde 30 minutos e intensidad media. Con «A ratos» ya no sale sola."
+   ],
+   [
+    "nuevo",
+    "En las sesiones largas y duras, la app te sugiere la serie bajo el perfil y puedes añadirla con un toque."
+   ],
+   [
+    "mejora",
+    "Si la sesión no admite una serie, te dice por qué."
+   ],
+   [
+    "mejora",
+    "Las sesiones guardadas recuerdan si llevaban serie."
+   ]
+  ]
+ },
+ {
   "version": "prueba 3",
   "fecha": "2026-12-29T23:15",
   "titulo": "Series de pie y sentado",

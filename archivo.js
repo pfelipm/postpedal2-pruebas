@@ -23,6 +23,7 @@ const copiarReceta = r => ({
 function sesionADoc(s, creada = new Date()) {
     const { minutos, intensidad, recuperacion, terreno, semilla, pedaladas } = s.op;
     const doc = { formato: FORMATO, version: VERSION_FORMATO, creada: creada.toISOString(), fuente: s.generada ? 'generada' : 'propia', ajustes: { minutos, intensidad, recuperacion, terreno, semilla, pedaladas } };
+    if (s.generada ? s.canciones.some(c => c.receta.papel === 'tandas') : s.op.dePie === 'serie') doc.ajustes.serie = true;
     if (s.generada) doc.piezas = s.canciones.map(c => copiarReceta(c.receta));
     else doc.canciones = s.canciones.map(c => {
         const corte = c.id.lastIndexOf('|'), x = {
@@ -59,6 +60,7 @@ function leerSesion(texto, C) {
         minutos: num(a.minutos, 5, 180), intensidad: num(a.intensidad, 1, 5), recuperacion: ent(a.recuperacion, 0, 2),
         terreno: uno(a.terreno, Object.keys(TERRENOS)), semilla: ent(a.semilla, 1, 2 ** 31), pedaladas: ent(a.pedaladas, 1, 16)
     };
+    if (a.serie === true) ajustes.serie = true;
     const doc = { formato: FORMATO, version: VERSION_FORMATO, creada: typeof d.creada === 'string' ? d.creada.slice(0, 30) : '', fuente: uno(d.fuente, ['generada', 'propia']), ajustes };
     if (doc.fuente === 'generada') {
         const tipos = ['arranque', 'subida', 'rodar', 'ataque', 'respiro', 'remonte', 'final', 'flotar', 'salida'];

@@ -205,7 +205,7 @@
         ['intensidad', 'Intensidad', [[1, 'Suave'], [2.5, 'Media'], [4, 'Dura'], [5, 'Brutal']]],
         ['recuperacion', 'Recuperación entre esfuerzos', [[0, 'Poca'], [1, 'Normal'], [2, 'Mucha']]],
         ['terreno', 'Terreno', [['llano', 'Llano'], ['mixto', 'Mixto'], ['escalada', 'Escalada']]],
-        ['dePie', 'Ponerse de pie', [['ratos', 'A ratos'], ['nunca', 'Nunca']]]
+        ['dePie', 'Ponerse de pie', [['nunca', 'Nunca'], ['ratos', 'A ratos'], ['serie', 'Con serie']]]
     ];
     const op = { minutos: 30, intensidad: 2.5, recuperacion: 1, terreno: 'mixto', dePie: 'ratos', semilla: 1, pedaladas: 8, evitar: [], fijas: {} };
     try {
@@ -228,8 +228,8 @@
                     type: 'radio', name: k,
                     onchange: () => {
                         op[k] = v;
-                        // La postura es cosa de quien pedalea: no cambia la música ni la sesión abierta.
-                        if (k === 'dePie') { recordar(); pintar(); return; }
+                        // La postura no cambia la sesión abierta ni la música, salvo que la serie pida su propia pieza.
+                        if (k === 'dePie') { recordar(); fuente === 'generada' && !abierta ? proponer() : pintar(); return; }
                         op.evitar = [];
                         cerrarAbierta();
                         recordar();
@@ -348,7 +348,7 @@
 
     function guardarSesion() {
         // Si faltan canciones se guarda la sesión completa que se abrió, no el trozo que se puede oír.
-        const doc = abierta && !abierta.doc.piezas && abierta.parejas.includes(null) ? abierta.doc : sesionADoc(sesion);
+        const doc = abierta && !abierta.doc.piezas && abierta.parejas.includes(null) ? abierta.doc : sesionADoc({ ...sesion, op: { ...sesion.op, dePie: op.dePie } });
         const de = k => GRUPOS.find(g => g[0] === k)[2].find(v => v[0] === op[k])[1].toLowerCase(), d = new Date(), dos = n => String(n).padStart(2, '0');
         const marca = sesion.generada ? `semilla${op.semilla}` : `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}`;
         const nombre = abierta ? abierta.nombre : ['postpedal2', op.minutos + 'min', de('intensidad'), de('terreno'), marca].join('-');
@@ -361,8 +361,11 @@
     }
 
     // Deja una sesión de archivo como la actual, con sus ajustes a la vista.
-    function ponerAbierta(nombre, doc) {
+    function ponerAbierta(nombre, doc, alArrancar = false) {
         for (const [k, , vs] of GRUPOS) if (vs.some(v => v[0] === doc.ajustes[k])) op[k] = doc.ajustes[k];
+        // «Nunca» es de quien pedalea y se respeta; lo demás, como se guardó.
+        const suya = doc.ajustes.serie || doc.piezas && doc.piezas.some(r => r.papel === 'tandas') ? 'serie' : 'ratos';
+        if (op.dePie !== 'nunca' && !alArrancar) op.dePie = suya;
         op.semilla = doc.ajustes.semilla;
         op.evitar = [];
         fuente = doc.fuente;
@@ -370,11 +373,11 @@
         if (doc.piezas) {
             // Si el compositor sigue dando esa misma sesión, vale el audio que ya estuviera compuesto.
             // Los títulos no cuentan: pueden cambiar sin que cambie la música.
-            const musica = rs => JSON.stringify(rs.map(r => ({ ...copiarReceta(r), nombre: '' }))), suya = musica(doc.piezas);
-            const igual = musica(generarSesionMusical(op, compositor).canciones.map(c => c.receta)) === suya;
+            const musica = rs => JSON.stringify(rs.map(r => ({ ...copiarReceta(r), nombre: '' }))), texto = musica(doc.piezas), como = { ...op, dePie: suya };
+            const igual = musica(generarSesionMusical(como, compositor).canciones.map(c => c.receta)) === texto;
             let h = 5381;
-            for (const x of suya) h = Math.imul(h, 33) ^ x.codePointAt(0);
-            abierta.clave = igual ? claveDe(op) : `v1|archivo|${h >>> 0}|${doc.piezas.length}`;
+            for (const x of texto) h = Math.imul(h, 33) ^ x.codePointAt(0);
+            abierta.clave = igual ? claveDe(como) : `v1|archivo|${h >>> 0}|${doc.piezas.length}`;
         }
         pintarAjustes();
         for (const r of document.querySelectorAll('input[name=fuente]')) r.checked = r.value === fuente;
@@ -501,13 +504,13 @@
         $('guardar').hidden = !!s && s.canciones.some(c => c.ejemplo);
         $('orden').replaceChildren();
         pintarFijas();
-        ratos = s && op.dePie === 'ratos' ? ratosDePie(s) : [];
+        ratos = s && op.dePie !== 'nunca' ? ratosDePie(s, op.dePie === 'serie') : [];
         metas = s ? metasVolantes(s) : [];
         $('metas').hidden = !metas.length;
         $('metas-texto').textContent = `${metas.length === 1 ? 'Meta volante' : 'Metas volantes'} en ${metas.map(m => mmss(m.t)).join(' y ')}.`;
-        $('de-pie').hidden = !s || op.dePie !== 'ratos';
+        $('de-pie').hidden = !s || op.dePie === 'nunca';
         if (!s) {
-            $('serie').hidden = true;
+            $('serie').hidden = $('cabe').hidden = true;
             $('resumen').textContent = cargando ? '' : 'Marca alguna canción para montar la sesión.';
             lienzo($('plan'));
             return;
@@ -527,8 +530,12 @@
         $('de-pie').className = sueltos.length ? 'marcas' : 'gris';
         $('de-pie').textContent = sueltos.length ? `${veces(sueltos.length, 'rato', 'ratos')} de pie, ${donde}. En total, ${mmss(sueltos.reduce((a, r) => a + r.dur, 0))}.` : 'En esta sesión no toca ponerse de pie.';
         $('de-pie').hidden ||= !!serie.length && !sueltos.length;
-        $('serie').hidden = !serie.length;
-        if (serie.length) $('serie-texto').textContent = `Serie en ${mmss(serie[0].t)}: ${serie.length} veces ${Math.round(serie[0].dur)} s de pie y ${Math.round(serie[1].t - serie[0].t - serie[0].dur)} s sentado.`;
+        $('serie').hidden = op.dePie !== 'serie';
+        $('serie').className = serie.length ? '' : 'gris';
+        $('serie-texto').textContent = !serie.length ? s.generada && abierta ? 'Esta sesión se guardó sin serie.' : !cabeSerie(op) ? 'Para una serie hacen falta 30 minutos o más y, al menos, intensidad media.' : 'En esta sesión ninguna canción permite una serie. Prueba con otra mezcla o con más intensidad.' : `Serie en ${mmss(serie[0].t)}: ${serie.length} veces ${Math.round(serie[0].dur)} s de pie y ${Math.round(serie[1].t - serie[0].t - serie[0].dur)} s sentado.`;
+        // En las largas y duras se sugiere, porque es donde suele hacerse en clase.
+        $('cabe').hidden = op.dePie !== 'ratos' || !!obra || op.minutos < 45 || op.intensidad < 4 || !(s.generada && !abierta || serieDePie(s).length);
+        $('cabe-texto').textContent = `Aquí cabe una serie de pie y sentado.${s.generada && !abierta && compuesta(s) ? ' Habrá que componer otra vez.' : ''}`;
         $('plan').setAttribute('aria-label', 'Perfil de la sesión: ' + t);
         dibujar($('plan'), s, null, ratos, metas);
         $('orden').className = s.generada ? 'oible' : '';
@@ -1013,6 +1020,7 @@
         r.checked = r.value === fuente;
         r.onchange = async () => { if (revisada) await revisar(null); quitando = false; avisarQuitada(); fuente = r.value; cerrarAbierta(); decir(''); recordar(); proponer(); };
     }
+    $('poner-serie').onclick = () => { const b = opciones.find(([k, v]) => k === 'dePie' && v === 'serie')[2]; b.focus({ preventScroll: true }); b.click(); };
     $('acerca').onclick = () => { $('info').showModal(); $('hoja').scrollTop = 0; };
     // Compartir: siempre la web oficial, la misma que lleva dentro qr.svg (lo genera imagenes/qr.py).
     const WEB = 'https://postpedal2.pablofelip.online', ENVIAR = navigator.share ? 'Enviar enlace' : 'Copiar enlace';
@@ -1064,7 +1072,7 @@
         }, () => { guarda = false; return 0; });
         try {
             const previa = JSON.parse(localStorage.getItem('postpedal2-abierta') || 'null');
-            if (previa) ponerAbierta(previa.nombre, leerSesion(previa.texto, compositor));
+            if (previa) ponerAbierta(previa.nombre, leerSesion(previa.texto, compositor), true);
         } catch { cerrarAbierta(); }
         const aTiempo = await Promise.race([lectura.then(() => true), new Promise(r => setTimeout(r, 1000, false))]);
         proponer();
