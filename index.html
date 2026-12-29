@@ -95,7 +95,8 @@ select{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);bo
 
 #previa canvas{height:150px;margin:20px 0 8px}
 #resumen{font-weight:600;margin-bottom:14px}
-#de-pie{margin:0 0 4px}
+#de-pie,#metas{margin:0 0 4px}
+#metas svg{margin:0 12px 0 2px;vertical-align:-3px}
 #de-pie.marcas::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:#fff;margin-right:8px;vertical-align:middle}
 #empezar{min-height:56px;padding:8px 32px;font-size:18px;border-radius:28px}
 ol{list-style:none;margin:0;padding:0}
@@ -170,6 +171,13 @@ ol{list-style:none;margin:0;padding:0}
 #postura.ya{background:#fff;color:#04101f}
 #postura.abajo .arriba,#postura.arriba g.abajo{display:none}
 .v3d #postura{padding:3px 12px 3px 8px;gap:6px}.v3d #postura.sentado{color:#cbd5e1}.v3d #postura:not(.sentado){font-size:clamp(18px,5.6vw,26px)}
+#postura small{display:block;font-size:15px;font-weight:700;line-height:1.1}
+#postura small:empty{display:none}
+#postura>span{text-align:left;line-height:1.15}
+.meta #zona{color:#fff;animation:meta .5s 3 alternate}
+@keyframes meta{to{transform:scale(1.08)}}
+#luego.bandera{font-weight:900}
+#luego.bandera::before{content:"";display:inline-block;width:14px;height:11px;margin-right:7px;border-radius:1px;background:conic-gradient(#020617 25%,#fff 0 50%,#020617 0 75%,#fff 0) 0 0/7px 5.5px;outline:1px solid #fff}
 #barra{height:12px;border-radius:6px;background:var(--sup2);overflow:hidden;margin:14px 0 6px}
 #barra i{display:block;height:100%;width:100%;background:var(--z);transform-origin:left}
 #queda{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700;text-align:left}
@@ -245,9 +253,11 @@ html:has(dialog[open]){overflow:hidden}
 .v3d #arriba .corta,.v3d #total span,.v3d #unidad{color:#cbd5e1}
 [hidden]{display:none!important}
 @media(max-width:480px){#arriba{grid-template-columns:minmax(0,1fr) auto auto auto}#total .largo{position:absolute;clip-path:inset(50%)}#total .corto{display:inline}}
-@media(prefers-reduced-motion:reduce){#rpm{transform:none!important}.ala i{animation:none}.sinfin #carga-barra i{width:100%;animation:none;opacity:.5}}
+@media(prefers-reduced-motion:reduce){#rpm{transform:none!important}.meta #zona{animation:none}.ala i{animation:none}.sinfin #carga-barra i{width:100%;animation:none;opacity:.5}}
 @media(orientation:portrait) and (max-height:680px){#rpm{font-size:clamp(96px,min(34vw,24vh),160px)}#zona{margin-top:2px}#postura{margin-top:4px;min-height:42px}#pedaleo canvas{height:64px;margin:8px 0}#barra{margin-top:8px}#mandos button{min-height:50px}}
 @media(orientation:landscape) and (max-height:520px){#zona,.v3d #zona{margin-top:0;font-size:25px}#resis{font-size:17px}#postura,#postura:not(.sentado),.v3d #postura:not(.sentado){margin-top:2px;min-height:34px;font-size:20px;padding-block:0}#barra{margin-top:8px}#pedaleo{padding:8px 16px}#arriba #total{font-size:32px}#centro{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:20px}#rpm{font-size:min(52vh,30vw)}#cifra{grid-row:1/3}.v3d #centro{grid-template:1fr auto/auto minmax(0,1fr)}.v3d #rpm{font-size:min(30vh,18vw)}.v3d #cifra{grid-row:auto}.v3d #centro>div:last-child{grid-row:2}.v3d #pedaleo::before{height:120px}.v3d #pedaleo::after{height:150px}#pedaleo canvas{height:48px;margin:8px 0}#mandos button,#pausa{min-height:46px}}
+@media(orientation:landscape) and (max-height:380px){body:not(.v3d) #rpm{font-size:112px}#pedaleo canvas{margin:6px 0}#mandos button{min-height:44px}}
+@media(max-width:359px){#mandos{gap:6px}#mandos button:not(.pri),#mandos .pri{padding-inline:8px;font-size:15px}#mandos .pri{min-width:96px}}
 </style>
 </head>
 <body>
@@ -304,6 +314,7 @@ html:has(dialog[open]){overflow:hidden}
     </details>
     <div id="previa">
       <canvas id="plan" role="img"></canvas>
+      <p id="metas" hidden><svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true"><path d="M1 0v18" stroke="#fff" stroke-width="1.6"/><path fill="#fff" d="M1 0h13v10H1z"/><path fill="#020617" d="M6 1h4v4H6zM2 5h4v4H2zM10 5h3v4h-3z"/></svg><span id="metas-texto"></span></p>
       <p id="de-pie" hidden></p>
       <p id="resumen"></p>
       <div class="fila">
@@ -364,7 +375,7 @@ html:has(dialog[open]){overflow:hidden}
   <div id="centro">
     <div id="cifra"><div id="rpm">--</div><div id="unidad">RPM</div></div>
     <div><div id="zona"></div><div id="resis"></div>
-      <div id="postura" aria-hidden="true" hidden><svg viewBox="0 0 48 40" width="42" height="35" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="31" r="7"/><circle cx="39" cy="31" r="7"/><path d="M12 19.5h8M33 17h4l2 14"/><g class="abajo"><path d="M17 16.5l9-6 8 6.5M17 16.5l9.5 4.5-3 10"/><circle cx="29" cy="5" r="3.5" fill="currentColor" stroke="none"/></g><g class="arriba"><path d="M22 13l9-5 4 9M22 13l5 8.5-4 10"/><circle cx="35" cy="3.7" r="3.5" fill="currentColor" stroke="none"/></g></svg><span id="postura-texto"></span></div><span id="postura-voz" class="oculta" role="status"></span></div>
+      <div id="postura" aria-hidden="true" hidden><svg viewBox="0 0 48 40" width="42" height="35" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="31" r="7"/><circle cx="39" cy="31" r="7"/><path d="M12 19.5h8M33 17h4l2 14"/><g class="abajo"><path d="M17 16.5l9-6 8 6.5M17 16.5l9.5 4.5-3 10"/><circle cx="29" cy="5" r="3.5" fill="currentColor" stroke="none"/></g><g class="arriba"><path d="M22 13l9-5 4 9M22 13l5 8.5-4 10"/><circle cx="35" cy="3.7" r="3.5" fill="currentColor" stroke="none"/></g></svg><span><span id="postura-texto"></span><small id="postura-nota"></small></span></div><span id="postura-voz" class="oculta" role="status"></span><span id="meta-voz" class="oculta" role="status"></span></div>
     <div>
       <div id="barra"><i></i></div>
       <div id="queda"><span id="resta" class="num"></span><span id="luego"></span></div>
@@ -397,6 +408,7 @@ html:has(dialog[open]){overflow:hidden}
     <h3>Mientras pedaleas</h3>
     <p>La cifra grande es la cadencia, en pedaladas por minuto. También ves el esfuerzo, la resistencia y lo que viene después. Son orientativos: manda tu cuerpo.</p>
     <p>En las subidas y los esprints más duros la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia antes. En el perfil son las líneas blancas. Si prefieres ir siempre en el sillín, elige «Nunca» en «Ponerse de pie».</p>
+    <p>Las banderas son metas volantes: están en lo alto de un esfuerzo, justo antes de recuperar. No suman trabajo, solo te dan algo a lo que llegar.</p>
     <p>Al terminar tienes un resumen con las zonas y lo que ha sonado. Las carátulas son las que llevan dentro tus archivos.</p>
     <p>El botón 3D convierte la sesión en un camino: cada aro que cruzas es una pedalada y su color, la zona que toca. Con esfuerzo es un túnel; al recuperar, se abre al cielo, y a veces cae algo. Gasta más batería.</p>
     <p>El botón de las cuatro esquinas la pone a pantalla completa. En iPhone no aparece: allí, instala la app.</p>
@@ -444,6 +456,7 @@ html:has(dialog[open]){overflow:hidden}
 <script src="resumen.js"></script>
 <script src="ejemplo.js"></script>
 <script src="postura.js"></script>
+<script src="metas.js"></script>
 <script src="viaje.js"></script>
 <script src="app.js"></script>
 <script src="instalar.js"></script>

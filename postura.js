@@ -6,16 +6,17 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./mezclador.js'), require('./sesion.js'));
 
 const POSTURA = {
-    subida: { rpm: [50, 75], esfuerzo: 75, max: 60 },      // despacio y con mucha resistencia
-    sprint: { rpm: [76, 110], esfuerzo: 88, max: 30 },     // ágil y casi al máximo
+    subida: { rpm: [50, 80], esfuerzo: 75, max: 60 },      // despacio y con mucha resistencia
+    sprint: { rpm: [81, 85], esfuerzo: 88, max: 30 },      // casi al máximo; por encima de 85 RPM se esprinta sentado
     min: 20, sentado: 60,                                  // segundos: lo mínimo de pie y lo mínimo sentado entre dos ratos
     calentar: 240, estirar: 150,                           // sin levantarse al empezar ni al acabar
     cada: 240, parte: 0.2,                                 // como mucho, un rato cada cuatro minutos y la quinta parte de la sesión
-    levantarse: 15, sentarse: 5, ya: 5                     // segundos de aviso; en los «ya» últimos, bien destacado
+    levantarse: 15, sentarse: 5, ya: 5,                    // segundos de aviso; en los «ya» últimos, bien destacado
+    soltar: 8                                              // recién sentado, segundos para recordar que se baje la carga
 };
 
 function tipoDePie(esfuerzo, rpm) {
-    return ['subida', 'sprint'].find(k => rpm >= POSTURA[k].rpm[0] && rpm <= POSTURA[k].rpm[1] && esfuerzo >= POSTURA[k].esfuerzo) || null;
+    return ['subida', 'sprint'].find(k => rpm >= POSTURA[k].rpm[0] - 0.5 && rpm <= POSTURA[k].rpm[1] + 0.5 && esfuerzo >= POSTURA[k].esfuerzo) || null;
 }
 
 // Devuelve [{ tipo, cancion, a, b, t, dur }], en orden: a y b son segundos de la canción; t y dur, de la sesión.
@@ -26,7 +27,7 @@ function ratosDePie(sesion) {
         const g = c.golpes, f = factorCadencia(c), pedal = t => fase(g, t) * f;
         const cuando = p => { const q = limitar(p / f, 0, g.length - 1.001), k = Math.floor(q); return g[k] + (q - k) * (g[k + 1] - g[k]); };
         const enSesion = t => c.t0 + (t - c.entrada) / c.tempo;
-        const tipos = c.tramos.map(x => tipoDePie(x.esfuerzo, x.rpm ? (x.rpm[0] + x.rpm[1]) / 2 : cadencia(c) * c.tempo));
+        const tipos = c.tramos.map(x => tipoDePie(x.esfuerzo, x.rpm ? Math.max(...x.rpm) : cadencia(c) * c.tempo));
         c.tramos.forEach((x, k) => {
             const tipo = tipos[k];
             if (!tipo) return;
@@ -59,10 +60,10 @@ function ratosDePie(sesion) {
     return elegidos.sort((a, b) => a.t - b.t);
 }
 
-// Qué toca en el segundo t de la sesión: { pie, resta, aviso, ya }. resta: segundos hasta el siguiente cambio (null si no lo hay).
+// Qué toca en el segundo t de la sesión: { pie, resta, aviso, ya, soltar }. resta: segundos hasta el siguiente cambio (null si no lo hay).
 function posturaEn(ratos, t) {
     const r = ratos.find(r => t < r.t + r.dur), pie = !!r && t >= r.t, resta = r ? (pie ? r.t + r.dur : r.t) - t : null;
-    return { pie, tipo: r ? r.tipo : null, resta, aviso: !!r && resta <= (pie ? POSTURA.sentarse : POSTURA.levantarse), ya: !!r && resta <= POSTURA.ya };
+    return { pie, tipo: r ? r.tipo : null, resta, aviso: !!r && resta <= (pie ? POSTURA.sentarse : POSTURA.levantarse), ya: !!r && resta <= POSTURA.ya, soltar: !pie && ratos.some(r => t >= r.t + r.dur && t < r.t + r.dur + POSTURA.soltar) };
 }
 
 if (typeof module !== 'undefined') module.exports = { ratosDePie, posturaEn, tipoDePie, POSTURA };

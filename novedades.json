@@ -1,5 +1,28 @@
 [
  {
+  "version": "prueba 2",
+  "fecha": "2026-12-29T18:27",
+  "titulo": "Metas volantes",
+  "cambios": [
+   [
+    "nuevo",
+    "Metas volantes: hitos en lo alto de un esfuerzo, justo antes de recuperar. Hay una en sesiones cortas y dos en las largas, con bandera en el perfil, cuenta atrás y un pórtico en el viaje 3D."
+   ],
+   [
+    "mejora",
+    "Antes de ponerte de pie, la app te pide subir la carga. Al sentarte, te recuerda bajarla un poco."
+   ],
+   [
+    "mejora",
+    "De pie nunca se pasa de 85 RPM. Por encima, sentado."
+   ],
+   [
+    "arreglo",
+    "En pantallas muy pequeñas ya se ven enteros los botones de abajo."
+   ]
+  ]
+ },
+ {
   "version": "prueba 1",
   "fecha": "2026-12-29T18:12",
   "titulo": "Primera versión de pruebas",

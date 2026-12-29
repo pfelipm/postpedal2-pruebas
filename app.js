@@ -16,6 +16,8 @@
     let guarda = true;
     let fuente = 'propia';    // o 'generada'
     let ratos = [];           // ratos de pie de la sesión, si no se han apagado
+    let metas = [];           // metas volantes de la sesión
+    let antesT = 0, fiesta = null;      // último segundo pintado y meta que se acaba de pasar
     let viaje = null, traza = null, en3d = false, antes3d = 0;
     let escucha = null;       // pieza que se está preescuchando: { i, tirando }
     let cuaderno = null;      // lo que va sonando mientras se pedalea, para el resumen
@@ -323,7 +325,7 @@
         if (faltan.length === s.canciones.length) almacen.vaciarPiezas().catch(() => { });
         const taller = abrirTaller(faltan, {
             alAvanzar: x => { if (obra) { obra.avance = x; pintarBoton(); } },
-            alTerminar: (i, blob) => { s.canciones[i].archivo = blob; almacen.guardarPieza(s.clave, i, blob).catch(() => { }); if (s === sesion) { dibujar($('plan'), s, null, ratos); pintarFila(i); } }
+            alTerminar: (i, blob) => { s.canciones[i].archivo = blob; almacen.guardarPieza(s.clave, i, blob).catch(() => { }); if (s === sesion) { dibujar($('plan'), s, null, ratos, metas); pintarFila(i); } }
         });
         obra = { taller, avance: 0 };
         mantenerPantalla();
@@ -436,10 +438,10 @@
         return [g, w, h];
     }
 
-    function dibujar(cv, s, t = null, marcas = []) {
+    function dibujar(cv, s, t = null, marcas = [], metas = []) {
         const [g, w, h] = lienzo(cv);
         if (!w || !s) return;
-        const pie = 6, alto = h - pie - (marcas.length ? 11 : 4);      // las marcas de pie van encima de las barras
+        const pie = 6, alto = h - pie - (metas.length ? 21 : marcas.length ? 11 : 4);      // las marcas y las banderas van encima de las barras
         for (const p of s.tramos) {
             const x = p.t / s.dur * w, an = p.dur / s.dur * w, al = limitar((p.esfuerzo - 25) / 72, 0.06, 1) * alto;
             g.fillStyle = zona(p.esfuerzo).color;
@@ -452,8 +454,18 @@
         for (const m of marcas) {
             g.globalAlpha = t !== null && t > m.t + m.dur ? 0.4 : 1;
             g.beginPath();
-            g.roundRect(m.t / s.dur * w, 0, Math.max(4, m.dur / s.dur * w), 5, 2.5);
+            g.roundRect(m.t / s.dur * w, metas.length ? 13 : 0, Math.max(4, m.dur / s.dur * w), 5, 2.5);
             g.fill();
+        }
+        // Una bandera a cuadros en cada meta volante.
+        for (const m of metas) {
+            const x = Math.min(w - 14, m.t / s.dur * w);
+            g.globalAlpha = t !== null && t > m.t ? 0.5 : 1;
+            g.fillStyle = '#fff';
+            g.fillRect(x - 0.75, 0, 1.5, h - pie);
+            g.fillRect(x, 0, 13, 10);
+            g.fillStyle = '#020617';
+            for (let i = 0; i < 6; i++) if ((i + (i / 3 | 0)) % 2) g.fillRect(x + 1 + i % 3 * 4, 1 + (i / 3 | 0) * 4, 4, 4);
         }
         // La línea inferior separa las canciones.
         g.globalAlpha = 1;
@@ -480,6 +492,9 @@
         $('orden').replaceChildren();
         pintarFijas();
         ratos = s && op.dePie === 'ratos' ? ratosDePie(s) : [];
+        metas = s ? metasVolantes(s) : [];
+        $('metas').hidden = !metas.length;
+        $('metas-texto').textContent = `${metas.length === 1 ? 'Meta volante' : 'Metas volantes'} en ${metas.map(m => mmss(m.t)).join(' y ')}.`;
         $('de-pie').hidden = !s || op.dePie !== 'ratos';
         if (!s) {
             $('resumen').textContent = cargando ? '' : 'Marca alguna canción para montar la sesión.';
@@ -500,7 +515,7 @@
         $('de-pie').className = ratos.length ? 'marcas' : 'gris';
         $('de-pie').textContent = ratos.length ? `${veces(ratos.length, 'rato', 'ratos')} de pie, ${donde}. En total, ${mmss(ratos.reduce((a, r) => a + r.dur, 0))}.` : 'En esta sesión no toca ponerse de pie.';
         $('plan').setAttribute('aria-label', 'Perfil de la sesión: ' + t);
-        dibujar($('plan'), s, null, ratos);
+        dibujar($('plan'), s, null, ratos, metas);
         $('orden').className = s.generada ? 'oible' : '';
         s.canciones.forEach((c, i) => {
             const dif = Math.round((c.tempo - 1) * 100), sig = s.canciones[i + 1];
@@ -719,7 +734,9 @@
         mz.lista = sesion.canciones.map(c => ({ ...c, preparando: null }));
         $('preparar').hidden = true;
         $('pedaleo').hidden = false;
-        traza = trazarViaje(sesion, ratos);
+        traza = trazarViaje(sesion, ratos, metas);
+        antesT = 0;
+        fiesta = null;
         poner3d(en3d);
         $('cancion').textContent = 'Preparando…';
         scrollTo(0, 0);
@@ -735,7 +752,11 @@
     function terminar() {
         anotar();
         pedaleando = false;
-        resumen = resumirPedaleo(sesion.op, cuaderno.leer());
+        const oido = cuaderno.leer();
+        resumen = resumirPedaleo(sesion.op, oido);
+        // Una meta cuenta si la música ha pasado por ella; saltando de canción, no.
+        if (resumen) resumen.metas = metas.filter(m => oido.some(o => o.c.t0 === sesion.canciones[m.cancion].t0 && o.a < m.s && o.b >= m.s - 1)).length;
+        document.body.classList.remove('meta');
         if (resumen && resumen.dur < MINIMO_RESUMEN) resumen = null;
         mz.parar();
         mz.lista.forEach(soltar);
@@ -760,6 +781,7 @@
         $('balance').hidden = false;
         // Los fundidos se solapan, así que una sesión completa puede quedarse unos segundos por debajo.
         $('hecho').textContent = r.dur > prevista - 30 ? `Sesión completa, con ${que}.` : `Has pedaleado ${mmss(r.dur)} de los ${mmss(prevista)} previstos, con ${que}.`;
+        if (r.metas) $('hecho').textContent += r.metas === 1 ? ' Has pasado una meta volante.' : ` Has pasado ${r.metas} metas volantes.`;
         $('datos').replaceChildren(...[
             [mmss(r.dur), 'pedaleando'], [`${r.media}\u00a0%`, 'de esfuerzo medio'], [mmss(duro), 'en zonas 4 y 5'], [(Math.round(r.pedaladas / 10) * 10).toLocaleString('es'), 'pedaladas aprox.']
         ].map(([v, t]) => el('li', {}, el('b', { className: 'num', textContent: v }), el('span', { className: 'gris', textContent: t }))));
@@ -830,9 +852,29 @@
         const n = Math.max(1, Math.ceil(p.resta)), clase = p.aviso ? p.ya ? 'aviso ya' : 'aviso' : p.pie ? 'pie' : 'sentado';
         $('postura').hidden = !ratos.length;
         $('postura').className = `${clase} ${p.pie !== p.aviso ? 'arriba' : 'abajo'}`;
-        $('postura-texto').textContent = p.aviso ? `${p.pie ? 'Siéntate' : 'De pie'} en ${n}` : p.pie ? `De pie ${mmss(p.resta)}` : 'Sentado';
-        const voz = p.aviso ? `${p.pie ? 'Siéntate' : 'Ponte de pie, con más resistencia,'} en ${p.pie ? POSTURA.sentarse : POSTURA.levantarse} segundos` : '';
+        // Levantarse sin carga es pedalear en el vacío: primero se sube y en los últimos segundos se cuenta.
+        const carga = p.aviso && !p.pie && !p.ya;
+        $('postura-texto').textContent = carga ? 'Sube la carga' : p.aviso ? `${p.pie ? 'Siéntate' : 'De pie'} en ${n}` : p.pie ? `De pie ${mmss(p.resta)}` : 'Sentado';
+        $('postura-nota').textContent = carga ? `De pie en ${n}` : p.soltar ? 'Baja un poco la carga' : '';
+        const voz = p.aviso ? `${p.pie ? 'Siéntate' : 'Sube la carga: de pie'} en ${p.pie ? POSTURA.sentarse : POSTURA.levantarse} segundos` : '';
         if ($('postura-voz').textContent !== voz) $('postura-voz').textContent = voz;
+    }
+
+    // El último minuto antes de una meta se cuenta donde pone lo que viene luego; al pasarla, se celebra.
+    function pintarMeta(t) {
+        const pasada = metas.find(m => antesT < m.t && t >= m.t && t - antesT < 2);
+        if (pasada) fiesta = pasada;
+        if (fiesta && (t < fiesta.t || t > fiesta.t + METAS.fiesta)) fiesta = null;
+        antesT = t;
+        const m = metaCerca(metas, t), voz = fiesta ? 'Meta volante. Recupera sin dejar de pedalear.' : m ? 'Se acerca una meta volante' : '';
+        document.body.classList.toggle('meta', !!fiesta);
+        if (fiesta) {
+            $('zona').textContent = '¡Meta volante!';
+            $('resis').textContent = 'Recupera sin dejar de pedalear';
+        }
+        $('luego').classList.toggle('bandera', !!m);
+        if (m) $('luego').textContent = `Meta volante en ${mmss(m.resta)}`;
+        if ($('meta-voz').textContent !== voz) $('meta-voz').textContent = voz;
     }
 
     function pintarPedaleo() {
@@ -850,7 +892,8 @@
         $('pausa').textContent = mz.sonando ? 'Pausa' : 'Seguir';
         $('salta').disabled = !mz.siguiente || !!mz.trans || !mz.sonando;
         pintarPostura(posturaEn(ratos, s.t));
-        dibujar($('marcha'), sesion, s.t, ratos);
+        pintarMeta(s.t);
+        dibujar($('marcha'), sesion, s.t, ratos, metas);
     }
 
     const quieto = matchMedia('(prefers-reduced-motion:reduce)');
@@ -976,7 +1019,7 @@
     $('volver').onclick = cerrarResumen;
     $('repetir').onclick = () => { resumen = null; empezar(); };
     $('guardar-hecha').onclick = guardarSesion;
-    addEventListener('resize', () => { if (pedaleando) { pintarPedaleo(); if (!mz.sonando) viajar(performance.now()); } else if (resumen) dibujar($('perfil'), resumen); else if (sesion) dibujar($('plan'), sesion, null, ratos); });
+    addEventListener('resize', () => { if (pedaleando) { pintarPedaleo(); if (!mz.sonando) viajar(performance.now()); } else if (resumen) dibujar($('perfil'), resumen); else if (sesion) dibujar($('plan'), sesion, null, ratos, metas); });
 
     (async () => {
         // La pantalla no espera al almacén más de un segundo; si responde tarde, la música se suma entonces.

@@ -58,8 +58,8 @@ function trazarCurvas(esfuerzo, rpm, total, semilla) {
     return { curva, giro, espiral, final: { ini, fin: ini + largo, vueltas } };
 }
 
-// Esfuerzo de cada pedalada de la sesión, pedalada en la que empieza cada canción y las que van de pie.
-function trazarViaje(sesion, ratos = []) {
+// Esfuerzo de cada pedalada de la sesión, pedalada en la que empieza cada canción, las que van de pie y las de las metas volantes.
+function trazarViaje(sesion, ratos = [], metas = []) {
     const esfuerzo = [], rpm = [], inicio = [];
     for (const c of sesion.canciones) {
         const f = factorCadencia(c), g = c.golpes, f0 = fase(g, c.entrada);
@@ -81,6 +81,7 @@ function trazarViaje(sesion, ratos = []) {
     for (const x of [...sesion.canciones.map(c => c.nombre), total, sesion.media].join('|')) semilla = Math.imul(semilla ^ x.charCodeAt(0), 16777619);
     const traza = { esfuerzo, suave, inicio, total, ...trazarCurvas(esfuerzo, rpm, total, semilla) };
     traza.dePie = ratos.map(r => { const c = sesion.canciones[r.cancion], en = t => Math.round(pedalada(traza, c, r.cancion, t)); return { ini: en(r.a), fin: en(r.b) }; });
+    traza.metas = metas.map(m => Math.round(pedalada(traza, sesion.canciones[m.cancion], m.cancion, m.s)));
     return traza;
 }
 
@@ -125,6 +126,7 @@ function crearViaje(lienzo) {
     `;
     const PINTAR = `#version 300 es
     precision mediump float;
+    uniform sampler2D cartel;
     in vec4 tinta; in vec2 uv; out vec4 color;
     void main() {`;
 
@@ -233,13 +235,41 @@ function crearViaje(lienzo) {
             color = vec4(tinta.rgb * tinta.a * (pow(1. - r, 3.2) + .3 * smoothstep(.09, .05, r) + aro), 1); }`]
     };
 
+    // Pórtico de meta: una sola imagen, dibujada aquí mismo, que se coloca de pie en el camino.
+    PROGRAMAS.meta = [`uniform vec2 sitio; out vec4 tinta; out vec2 uv;
+        void main() {
+            uv = vec2(gl_VertexID % 2, gl_VertexID / 2);
+            int k = int(sitio.x); vec4 a = texelFetch(datos, ivec2(k, 0), 0), b = texelFetch(datos, ivec2(k + 1, 0), 0);
+            vec3 c = mix(a.xyz, b.xyz, sitio.y);
+            vec2 p = (uv * 2. - 1.) * vec2(.92, .78) + vec2(0., .04);
+            gl_Position = proyectar(vec3(c.xy + p, c.z));
+            float n = smoothstep(.3, 1.4, c.z) * (1. - smoothstep(34., 60., c.z));
+            tinta = vec4(vec3(.75 + .25 * exp(-c.z * .03) + .25 * cam.w), n);
+        }`, `vec4 t = texture(cartel, vec2(uv.x, 1. - uv.y)); color = vec4(t.rgb * tinta.rgb, t.a) * tinta.a; }`];
+    function dibujarCartel() {
+        const c = document.createElement('canvas'), g = c.getContext('2d'), N = 1024;
+        c.width = c.height = N;
+        g.shadowColor = '#fff'; g.shadowBlur = 26;
+        g.fillStyle = '#fff';
+        for (const x of [40, N - 72]) g.fillRect(x, 230, 32, N - 230);
+        g.fillRect(24, 60, N - 48, 250);
+        g.shadowBlur = 0;
+        g.fillStyle = '#020617';
+        g.fillRect(36, 116, N - 72, 138);
+        for (const y of [60, 254]) for (let i = 0; i < 70; i++) if ((i % 35 + (i / 35 | 0)) % 2) g.fillRect(24 + i % 35 * 28, y + (i / 35 | 0) * 28, Math.min(28, N - 48 - i % 35 * 28), 28);
+        g.fillStyle = '#fff';
+        g.font = '900 104px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('META VOLANTE', N / 2, 190, N - 130);
+        return c;
+    }
+
     const compilar = (tipo, texto) => {
         const s = gl.createShader(tipo);
         gl.shaderSource(s, texto); gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
         return s;
     };
-    let prog, textura;
+    let prog, textura, cartel;
     function montar() {
         prog = {};
         for (const [n, [v, f]] of Object.entries(PROGRAMAS)) {
@@ -248,9 +278,18 @@ function crearViaje(lienzo) {
             gl.attachShader(p, compilar(gl.FRAGMENT_SHADER, PINTAR + f));
             gl.linkProgram(p);
             if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
-            for (const x of ['datos', 'banda', 'escala', 'cam', 'primero', 'energia', 'tiempo', 'recorrido', 'giro', 'punto', 'astro', 'brillo', 'forma']) u[x] = gl.getUniformLocation(p, x);
+            for (const x of ['datos', 'banda', 'escala', 'cam', 'primero', 'energia', 'tiempo', 'recorrido', 'giro', 'punto', 'astro', 'brillo', 'forma', 'sitio', 'cartel']) u[x] = gl.getUniformLocation(p, x);
             prog[n] = { p, u };
         }
+        cartel = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, cartel);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dibujarCartel());
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.activeTexture(gl.TEXTURE0);
         textura = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, textura);
         gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, CORTES, 3);
@@ -363,9 +402,13 @@ function crearViaje(lienzo) {
         escuchar(espectro, dt);
         // Se avanza al ritmo del pedal y se corrige el resto; un salto de canción se recorre a toda velocidad.
         if (P === null || Math.abs(meta - P) > 600) P = meta;
+        const antesP = P;
         P += ritmo * dt;
         const falta = meta - P;
         P += limitar(falta * Math.min(1, dt * 6), -dt * 0.5, dt * 90);
+
+        // Al cruzar una meta, el cielo que se abre lo celebra.
+        if (traza.metas.some(m => antesP < m && P >= m && P - antesP < 2)) { turno.fugaz = 0; turno.meteorito = 3; turno.cometa = 1.5; }
 
         const q = P * CUARTOS, primero = Math.floor(q) - 4, L = 0.6, max = traza.esfuerzo.length - 1;
         const leer = (v, a) => { const x = limitar(a / CUARTOS, 0, max), i = Math.floor(x); return v[i] + (v[Math.min(max, i + 1)] - v[i]) * (x - i); };
@@ -424,6 +467,17 @@ function crearViaje(lienzo) {
         usar('losetas'); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (CORTES - 1) * SECTORES);
         usar('railes'); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, CORTES * 2, SECTORES);
         usar('aros'); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 146, CORTES);
+        for (const m of traza.metas) {
+            const k = m * CUARTOS - primero;
+            if (k < 1 || k > CORTES * 0.6) continue;
+            // Tapa lo que tiene detrás, para que se lea.
+            const u = usar('meta');
+            gl.uniform1i(u.cartel, 1);
+            gl.uniform2f(u.sitio, k, 0);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.blendFunc(gl.ONE, gl.ONE);
+        }
     }
 
     return { pintar, lanzar, cielo, olvidar() { P = null; }, get calidad() { return calidad; }, get posicion() { return P; }, gl };
