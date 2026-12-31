@@ -1,5 +1,16 @@
 [
  {
+  "version": "prueba 7",
+  "fecha": "2026-12-31T08:01",
+  "titulo": "Todos los botones, iguales",
+  "cambios": [
+   [
+    "arreglo",
+    "«Abrir sesión» y los botones de elegir canciones ya no muestran un borde azul al tocarlos: responden como los demás."
+   ]
+  ]
+ },
+ {
   "version": "prueba 6",
   "fecha": "2026-12-31T07:56",
   "titulo": "Los botones responden",

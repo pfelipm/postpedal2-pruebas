@@ -42,7 +42,7 @@ button:disabled{opacity:.35;cursor:default}
 button[aria-pressed=true],#oir-voz.suena{background:var(--azul);color:#04101f}
 button:active:not(:disabled),.boton:active{filter:brightness(1.4);transform:scale(.96)}
 .pri{background:#fff;color:#020617}
-:focus-visible,.boton:focus-within,.op:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+:focus-visible,.boton:has(:focus-visible),.op:has(:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
 input[type=file],.op input{position:absolute;opacity:0;width:1px;height:1px}
 .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cabecera{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:34px 0 10px}
