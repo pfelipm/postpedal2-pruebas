@@ -166,4 +166,4 @@ function posturaEn(ratos, t) {
     };
 }
 
-if (typeof module !== 'undefined') module.exports = { ratosDePie, serieDePie, posturaEn, tipoDePie, cabeSerie, tocaSerie, seriesPosibles, elegirSerie, POSTURA, SERIE };
+if (typeof module !== 'undefined') module.exports = { relojDe, ratosDePie, serieDePie, posturaEn, tipoDePie, cabeSerie, tocaSerie, seriesPosibles, elegirSerie, POSTURA, SERIE };

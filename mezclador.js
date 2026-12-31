@@ -87,6 +87,9 @@ class Mezclador {
         this.salida.attack.value = 0.003;
         this.salida.release.value = 0.2;
         this.salida.connect(this.ctx.destination);
+        // La música pasa por aquí para poder apartarse mientras habla la voz.
+        this.musica = this.ctx.createGain();
+        this.musica.connect(this.salida);
         // Para el viaje 3D: qué suena en cada momento.
         this.espectro = this.ctx.createAnalyser();
         this.espectro.fftSize = 2048;
@@ -101,7 +104,7 @@ class Mezclador {
             graves.frequency.value = 180;
             const vol = this.ctx.createGain();
             vol.gain.value = 0;
-            this.ctx.createMediaElementSource(el).connect(graves).connect(vol).connect(this.salida);
+            this.ctx.createMediaElementSource(el).connect(graves).connect(vol).connect(this.musica);
             const p = { el, graves, vol, cancion: null };
             el.addEventListener('ended', () => this.alTerminar(p));
             return p;

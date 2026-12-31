@@ -74,6 +74,7 @@ fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:6px;font-weight:600;color:var(--gris)}
 .ops{display:flex;background:var(--sup);border-radius:12px;padding:4px;gap:4px}
 .op{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:9px;font-weight:700;cursor:pointer;text-align:center}
+#prueba-voz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px}
 #fuente{margin-bottom:18px}
 #fuente .op{flex:1 1 0;min-height:44px}
 .oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -317,6 +318,7 @@ html:has(dialog[open]){overflow:hidden}
   <section id="sesion" hidden>
     <p id="presenta" class="gris">Eliges el entrenamiento y PostPedal compone la música a su medida: sube cuando subes y rompe cuando toca apretar.</p>
     <div class="ajustes" id="ajustes"></div>
+    <div id="prueba-voz"><button id="oir-voz">Escuchar la voz</button><span id="voz-estado" class="gris" role="status"></span></div>
     <details id="fijas" hidden>
       <summary>Canciones clave <span class="gris" id="fijas-cuantas"></span></summary>
       <p class="gris">Fija las que quieras y la app coloca el resto a su alrededor.</p>
@@ -419,13 +421,14 @@ html:has(dialog[open]){overflow:hidden}
     <h3>Tu música</h3>
     <p>Eliges canciones de tu dispositivo. La app detecta el pulso y la energía de cada una, las ordena y saca de ellas el entrenamiento. Si quieres, eliges con cuál abrir, cuál es el gran final y con cuál cerrar.</p>
     <h3>Música generada</h3>
-    <p>Eliges el entrenamiento y la app compone la música: electrónica con <em>crescendo</em> de postrock. Todo sale de melodías escritas, reglas y síntesis, sin grabaciones ni IA generativa.</p>
+    <p>Eliges el entrenamiento y la app compone la música: electrónica con <em>crescendo</em> de postrock. Todo sale de melodías escritas, reglas y síntesis, sin grabaciones ni IA generativa. Las voces son la excepción: se grabaron una sola vez con un sintetizador que sí usa IA.</p>
     <p>Antes de subirte a la bici puedes escuchar cada pieza: el botón de la lista arranca justo antes de su mejor momento.</p>
     <h3>Mientras pedaleas</h3>
     <p>La cifra grande es la cadencia, en pedaladas por minuto. También ves el esfuerzo, la resistencia y lo que viene después. Son orientativos: manda tu cuerpo.</p>
     <p>En las subidas y los esprints más duros la app te propone ponerte de pie, con una cuenta atrás para añadir resistencia antes. En el perfil son las líneas blancas. Si prefieres ir siempre en el sillín, elige «Nunca» en «Ponerse de pie».</p>
     <p>Con «Con serie» hay además varias veces seguidas de pie y sentado, con la misma carga, a mitad de sesión. Cambia con cada mezcla y en el perfil es el peine de rayas blancas. Hacen falta al menos 30 minutos e intensidad media y, con tu música, alguna canción que lo permita.</p>
     <p>Las banderas son metas volantes: están en lo alto de un esfuerzo, justo antes de recuperar. No suman trabajo, solo te dan algo a lo que llegar.</p>
+    <p>Con «Indicaciones por voz» la app te habla: cuándo subir la carga, levantarte o sentarte, la serie, las metas y el final. «Todo» añade ánimos y cambios de esfuerzo. La música baja un poco mientras tanto. El robot, con música generada, canta en el acorde que suena.</p>
     <p>Al terminar tienes un resumen con las zonas y lo que ha sonado. Las carátulas son las que llevan dentro tus archivos.</p>
     <p>El botón 3D convierte la sesión en un camino: cada aro que cruzas es una pedalada y su color, la zona que toca. Con esfuerzo es un túnel; al recuperar, se abre al cielo, y a veces cae algo. Gasta más batería.</p>
     <p>El botón de las cuatro esquinas la pone a pantalla completa. En iPhone no aparece: allí, instala la app.</p>
@@ -436,6 +439,8 @@ html:has(dialog[open]){overflow:hidden}
     <p>Puedes usarla en tus sesiones, también en un gimnasio. Es gratis, no pide cuenta y no sube nada a internet. Solo pido que se mantenga el crédito.</p>
     <p>Para que otra persona la tenga, enséñale el código QR: lo escanea con su móvil y se le abre la app.</p>
     <button class="compartir">Compartir la app</button>
+    <h3>Las voces</h3>
+    <p>Son sintéticas. Se crearon con <a href="https://github.com/resemble-ai/chatterbox" target="_blank" rel="noopener">Chatterbox</a>, de Resemble AI, a partir de una voz de <a href="https://github.com/OHF-Voice/piper1-gpl" target="_blank" rel="noopener">Piper</a> entrenada con el <a href="https://datashare.ed.ac.uk/handle/10283/574" target="_blank" rel="noopener">corpus Sharvard en español</a>, de Vincent Aubanel, María Luisa García Lecumberri y Martin Cooke (<a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>).</p>
     <div id="autor">
       <img src="pablo-pixel.webp" alt="Retrato de Pablo Felip en estilo pixel art" width="88" height="88">
       <div>
@@ -482,6 +487,8 @@ html:has(dialog[open]){overflow:hidden}
 <script src="ejemplo.js"></script>
 <script src="postura.js"></script>
 <script src="metas.js"></script>
+<script src="voces.js"></script>
+<script src="voz.js"></script>
 <script src="viaje.js"></script>
 <script src="app.js"></script>
 <script src="instalar.js"></script>

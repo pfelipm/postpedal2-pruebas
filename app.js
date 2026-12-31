@@ -205,9 +205,11 @@
         ['intensidad', 'Intensidad', [[1, 'Suave'], [2.5, 'Media'], [4, 'Dura'], [5, 'Brutal']]],
         ['recuperacion', 'Recuperación entre esfuerzos', [[0, 'Poca'], [1, 'Normal'], [2, 'Mucha']]],
         ['terreno', 'Terreno', [['llano', 'Llano'], ['mixto', 'Mixto'], ['escalada', 'Escalada']]],
-        ['dePie', 'Ponerse de pie', [['nunca', 'Nunca'], ['ratos', 'A ratos'], ['serie', 'Con serie']]]
+        ['dePie', 'Ponerse de pie', [['nunca', 'Nunca'], ['ratos', 'A ratos'], ['serie', 'Con serie']]],
+        ['voz', 'Indicaciones por voz', [['no', 'Sin voz'], ['justo', 'Lo justo'], ['todo', 'Todo']]],
+        ['quien', 'Tipo de voz', [['femenina', 'Femenina'], ['masculina', 'Masculina'], ['robot', 'Robot']]]
     ];
-    const op = { minutos: 30, intensidad: 2.5, recuperacion: 1, terreno: 'mixto', dePie: 'ratos', semilla: 1, pedaladas: 8, evitar: [], fijas: {} };
+    const op = { minutos: 30, intensidad: 2.5, recuperacion: 1, terreno: 'mixto', dePie: 'ratos', voz: 'no', quien: 'femenina', semilla: 1, pedaladas: 8, evitar: [], fijas: {} };
     try {
         const previos = JSON.parse(localStorage.getItem('postpedal2') || '{}');
         for (const [k, , vs] of GRUPOS) if (vs.some(v => v[0] === previos[k])) op[k] = previos[k];
@@ -222,12 +224,13 @@
     const opciones = [];      // [ajuste, valor, botón]
     const pintarAjustes = () => { for (const [k, v, b] of opciones) b.checked = op[k] === v; };
     for (const [k, titulo, valores] of GRUPOS) {
-        $('ajustes').append(el('fieldset', {}, el('legend', { textContent: titulo }), el('div', { className: 'ops' },
+        $('ajustes').append(el('fieldset', { id: 'ajuste-' + k }, el('legend', { textContent: titulo }), el('div', { className: 'ops' },
             ...valores.map(([v, texto]) => {
                 const b = el('input', {
                     type: 'radio', name: k,
                     onchange: () => {
                         op[k] = v;
+                        if (k === 'voz' || k === 'quien') { recordar(); pintarVoz(); return; }
                         // La postura no cambia la sesión abierta ni la música, salvo que la serie pida su propia pieza.
                         if (k === 'dePie') { recordar(); fuente === 'generada' && !abierta ? proponer() : pintar(); return; }
                         op.evitar = [];
@@ -241,6 +244,25 @@
             }))));
     }
     pintarAjustes();
+
+    // La voz: el tipo solo se elige si está encendida, y el audio se baja en ese momento.
+    const monitor = crearMonitor(mz, compositor);
+    $('ajuste-quien').append($('prueba-voz'));
+    async function pintarVoz(estado = '') {
+        const con = op.voz !== 'no', quien = op.quien;
+        $('ajuste-quien').hidden = !con;
+        $('voz-estado').textContent = estado;
+        if (!con) return;
+        const espera = setTimeout(() => { $('voz-estado').textContent = 'Descargando la voz…'; }, 300);
+        try { await monitor.cargar(quien); } catch { estado = 'No se ha podido descargar la voz. Prueba otra vez con conexión.'; }
+        clearTimeout(espera);
+        if (quien === op.quien) $('voz-estado').textContent = estado;
+    }
+    pintarVoz();
+    $('oir-voz').onclick = async () => {
+        callar();
+        try { await monitor.probar(op.quien); $('voz-estado').textContent = ''; } catch { pintarVoz(); }
+    };
 
     // --- Canciones clave: puestos fijos de abrir, gran final y cerrar ---
 
@@ -580,6 +602,7 @@
     }
     async function oir(i) {
         callar();
+        monitor.callar();
         const c = { ...sesion.canciones[i], preparando: null }, e = escucha = { i, tirando: false };
         mz.preparar();
         mz.ctx.resume();
@@ -749,6 +772,7 @@
         mz.ctx.resume();
         mz.clic = false;
         mz.pedaladas = sesion.op.pedaladas;
+        monitor.empezar(sesion, ratos, metas, op.voz, op.quien);
         pedaleando = true;
         cuaderno = crearCuaderno();
         $('balance').hidden = true;
@@ -770,11 +794,13 @@
 
     function anotar() { if (pedaleando && mz.actual) { const { cancion, t } = mz.visible; cuaderno.anotar(cancion, t); } }
     setInterval(anotar, 500);
+    setInterval(() => { if (pedaleando && mz.sonando && mz.actual) monitor.tic(situacion().t); }, 200);
 
     function terminar() {
         anotar();
         pedaleando = false;
         const oido = cuaderno.leer();
+        monitor.acabar();
         resumen = resumirPedaleo(sesion.op, oido);
         // Una meta cuenta si la música ha pasado por ella; saltando de canción, no.
         if (resumen) resumen.metas = metas.filter(m => oido.some(o => o.c.t0 === sesion.canciones[m.cancion].t0 && o.a < m.s && o.b >= m.s - 1)).length;

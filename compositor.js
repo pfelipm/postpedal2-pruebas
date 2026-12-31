@@ -314,6 +314,12 @@ function crearCompositor() {
 
     // --- Partitura: convierte la receta en notas con su instante exacto ---
 
+    // Acorde de cada compás. En el ataque final la armonía se alza a partir de la mitad.
+    function armonizar({ partes, motivo }) {
+        const M = MOTIVOS[motivo];
+        return partes.flatMap(g => Array.from({ length: g.c }, (_, c) => ACORDES[(g.tipo === 'final' && c >= Math.max(8, g.c >> 4 << 3) ? M.alzada : M.vuelta)[c % 8 >> 1]]));
+    }
+
     function escribir(rec, { T, ini, pulsos }) {
         const { partes, pedal } = rec, M = MOTIVOS[rec.motivo], arp = ARPEGIOS[rec.arpegio], lineaBajo = BAJOS[rec.bajo];
         const rapido = pedal === 1;                     // llano: un pulso por pedalada
@@ -325,12 +331,7 @@ function crearCompositor() {
         const poner = (p, [n, f]) => { if (p < pulsos) notas.push({ s: mu(p), n: Math.round(n), f }); };
         const bombea = (p, vol, blando) => { if (p < pulsos) { poner(p, bombo(vol, blando)); golpesBombo.push([mu(p), blando ? 0.25 : 1]); } };
 
-        // Acorde de cada compás. En el ataque final la armonía se alza a partir de la mitad.
-        const armonia = [];
-        partes.forEach(g => {
-            const media = Math.max(8, g.c >> 4 << 3);
-            for (let c = 0; c < g.c; c++) armonia.push(ACORDES[(g.tipo === 'final' && c >= media ? M.alzada : M.vuelta)[c % 8 >> 1]]);
-        });
+        const armonia = armonizar(rec);
         const acorde = c => armonia[Math.min(c, armonia.length - 1)];
 
         const cantar = (desde, n, f, mel = M.mel) => mel.forEach(([p, d, m], i) => { if (p < n) f(desde + p, Math.min(d, n - p), m, i); });
@@ -602,7 +603,7 @@ function crearCompositor() {
         };
     }
 
-    return { SR, componer, planear, escribir, ORIGINAL, MOTIVOS, ACORDES, ARPEGIOS, BAJOS, choca, segunda };
+    return { SR, componer, planear, escribir, armonizar, ORIGINAL, MOTIVOS, ACORDES, ARPEGIOS, BAJOS, choca, segunda };
 }
 
 if (typeof module !== 'undefined') module.exports = { crearCompositor };

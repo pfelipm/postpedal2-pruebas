@@ -1,5 +1,24 @@
 [
  {
+  "version": "prueba 5",
+  "fecha": "2026-12-31T05:02",
+  "titulo": "La app ya te habla",
+  "cambios": [
+   [
+    "nuevo",
+    "«Indicaciones por voz», apagadas de partida: te dice cuándo subir la carga, levantarte o sentarte, y anuncia la serie, las metas y el final. Con «Todo» añade ánimos y cambios de esfuerzo."
+   ],
+   [
+    "nuevo",
+    "Tres voces: femenina, masculina y un robot que, con música generada, canta en el acorde que suena. Puedes escucharlas antes de elegir."
+   ],
+   [
+    "mejora",
+    "La cuenta atrás para levantarte cae a golpe de pedal, y la música baja un poco mientras habla la voz."
+   ]
+  ]
+ },
+ {
   "version": "prueba 4",
   "fecha": "2026-12-29T23:36",
   "titulo": "Tú decides si hay serie",
