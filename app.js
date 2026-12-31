@@ -250,6 +250,7 @@
     $('ajuste-quien').append($('prueba-voz'));
     async function pintarVoz(estado = '') {
         const con = op.voz !== 'no', quien = op.quien;
+        monitor.callar();                  // la muestra era de la voz anterior
         $('ajuste-quien').hidden = !con;
         $('voz-estado').textContent = estado;
         if (!con) return;
@@ -259,9 +260,20 @@
         if (quien === op.quien) $('voz-estado').textContent = estado;
     }
     pintarVoz();
+    // Mientras suena la muestra, el mismo botón sirve para pararla.
+    let muestra = null;
     $('oir-voz').onclick = async () => {
+        if (muestra) return monitor.callar();
         callar();
-        try { await monitor.probar(op.quien); $('voz-estado').textContent = ''; } catch { pintarVoz(); }
+        const b = $('oir-voz'), esta = muestra = {};
+        b.classList.add('suena');
+        b.textContent = 'Parar';
+        $('voz-estado').textContent = '';
+        try { await monitor.probar(op.quien); } catch { pintarVoz(); }
+        if (muestra !== esta) return;
+        muestra = null;
+        b.classList.remove('suena');
+        b.textContent = 'Escuchar la voz';
     };
 
     // --- Canciones clave: puestos fijos de abrir, gran final y cerrar ---

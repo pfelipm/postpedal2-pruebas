@@ -39,7 +39,8 @@ p{margin:0 0 12px;max-width:66ch}
 .aviso{color:#fbbf24}
 button,.boton{font:inherit;font-weight:700;color:var(--tinta);background:var(--sup2);border:0;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:disabled{opacity:.35;cursor:default}
-button[aria-pressed=true]{background:var(--azul);color:#04101f}
+button[aria-pressed=true],#oir-voz.suena{background:var(--azul);color:#04101f}
+button:active:not(:disabled),.boton:active{filter:brightness(1.4);transform:scale(.96)}
 .pri{background:#fff;color:#020617}
 :focus-visible,.boton:focus-within,.op:focus-within{outline:3px solid var(--azul);outline-offset:2px}
 input[type=file],.op input{position:absolute;opacity:0;width:1px;height:1px}
@@ -74,6 +75,7 @@ fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:6px;font-weight:600;color:var(--gris)}
 .ops{display:flex;background:var(--sup);border-radius:12px;padding:4px;gap:4px}
 .op{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:9px;font-weight:700;cursor:pointer;text-align:center}
+#oir-voz{min-width:156px}
 #prueba-voz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px}
 #fuente{margin-bottom:18px}
 #fuente .op{flex:1 1 0;min-height:44px}

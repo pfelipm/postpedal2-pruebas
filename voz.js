@@ -169,7 +169,7 @@ function notasDeVoz(clave, ac) {
 // Se apoya en el reloj del mezclador: la voz sale por el mismo sitio que la música y se para con ella.
 function crearMonitor(mz, compositor) {
     const robotizar = crearRobot(), audios = {}, fijas = new Map();
-    let quien = null, guion = [], sesion = null, sonando = [], antes = null, acordes = [], sonda = null, espectro = null, fuerza = 0;
+    let quien = null, guion = [], sesion = null, sonando = [], antes = null, acordes = [], sonda = null, espectro = null, fuerza = 0, prueba = null;
 
     // El audio se baja la primera vez que se elige y queda guardado para usarlo sin conexión.
     async function traer(q) {
@@ -254,6 +254,8 @@ function crearMonitor(mz, compositor) {
         m.setTargetAtTime(1, cuando + dur + 0.15, 0.26);
     }
     function callar() {
+        prueba?.();
+        prueba = null;
         for (const s of sonando) { s.onended = null; try { s.stop(); } catch { /* aún no había empezado */ } }
         sonando = [];
         if (!mz.ctx || !mz.musica) return;
@@ -295,7 +297,7 @@ function crearMonitor(mz, compositor) {
                 e.buf = null;
             }
         },
-        // Una muestra para elegir: subir la carga y la cuenta atrás.
+        // Una muestra para elegir: subir la carga y la cuenta atrás. Termina cuando acaba de sonar o la callan.
         async probar(q) {
             mz.preparar();
             mz.ctx.resume();
@@ -303,10 +305,19 @@ function crearMonitor(mz, compositor) {
             callar();
             fuerza = 0;
             quien = q;
+            let callada = false;
+            const fin = new Promise(f => { prueba = () => { callada = true; f(); }; });
             const claves = ['carga1', 'tres1', 'dos1', 'uno1', 'arriba1'], bs = [];
-            for (const k of claves) bs.push(await frase(k));
+            for (const k of claves) {
+                bs.push(await frase(k));
+                if (callada) return;
+            }
             const ini = mz.ctx.currentTime + 0.1;
             claves.forEach((k, i) => suena(bs[i], ini + (i ? bs[0].duration + 0.1 + (i - 1) * 0.8 : 0), bs[i].duration, i === 4 ? 0.4 : 0));
+            // El último eco es lo último que se oye.
+            const s = sonando.at(-1), quitar = s.onended, acabar = prueba;
+            s.onended = () => { quitar(); acabar(); };
+            await fin;
         }
     };
 }

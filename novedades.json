@@ -1,5 +1,20 @@
 [
  {
+  "version": "prueba 6",
+  "fecha": "2026-12-31T07:56",
+  "titulo": "Los botones responden",
+  "cambios": [
+   [
+    "mejora",
+    "«Escuchar la voz» se pone azul mientras suena la muestra, y si lo pulsas otra vez se para."
+   ],
+   [
+    "mejora",
+    "Todos los botones reaccionan al pulsarlos."
+   ]
+  ]
+ },
+ {
   "version": "prueba 5",
   "fecha": "2026-12-31T05:02",
   "titulo": "La app ya te habla",
